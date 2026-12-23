@@ -6,8 +6,9 @@ import { projects } from "@/content/projects";
 const personId = `${siteOrigin}#person`;
 const gstRecoPro = projects.find((project) => project.name === "GST Reco Pro");
 
-export const shareImagePath = "/images/share-recruiter.png";
-export const freelanceShareImagePath = "/images/share-freelance.png";
+// X, WhatsApp, LinkedIn and others cache images by address: raise v whenever an image changes
+export const shareImagePath = "/images/share-recruiter.png?v=2";
+export const freelanceShareImagePath = "/images/share-freelance.png?v=2";
 
 // A page that sets openGraph replaces the layout's whole object, so every field is repeated here.
 export const pageMetadata = (name: string, description: string, path: string): Metadata => {
