@@ -25,6 +25,7 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
     const sections = [...root.querySelectorAll<HTMLElement>("[data-screen]")];
     const words = [...root.querySelectorAll<HTMLElement>("[data-words]")];
     const sides = [...root.querySelectorAll<HTMLElement>("[data-side]")];
+    const hint = root.querySelector<HTMLElement>("[data-hint]");
     const last = sections.length - 1;
     const context = canvas.getContext("2d");
     const picture = new Image();
@@ -107,6 +108,8 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         turnCard(progress);
         showSide(nearest);
         showOnly(words, progress > 0.3 && progress < 0.7 ? -1 : nearest);
+        // Its arrow points at the first card, so it goes as soon as that card moves
+        hint?.toggleAttribute("data-on", position < TURN_START);
         if (nearest !== screen) {
             screen = nearest;
             onScreen(nearest);

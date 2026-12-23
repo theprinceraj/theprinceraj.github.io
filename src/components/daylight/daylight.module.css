@@ -160,6 +160,62 @@
     rotate: 180deg;
     transform: rotateX(calc(var(--tilt-x, 0deg) * -1)) rotateY(calc(var(--tilt-y, 0deg) * -1));
 }
+/* A line beside the first card saying that it turns. Placed from the card's own edges, so the arrow always meets it. */
+.hint {
+    --arrow: 1;
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    width: var(--tall);
+    aspect-ratio: 5 / 7;
+    font-weight: 500;
+    font-size: 1.22em;
+    line-height: 1.12;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s;
+}
+.hint[data-on] {
+    opacity: 1;
+}
+.hint a {
+    position: absolute;
+    right: -4px;
+    top: calc(100% + 14px + 8px * var(--arrow));
+    animation: hintIn 0.5s 0.3s backwards;
+}
+.hint[data-on] a {
+    pointer-events: auto;
+}
+.hint svg {
+    position: absolute;
+    left: calc(100% + 2px);
+    bottom: calc(100% - 10px - 2px * var(--arrow));
+    width: calc(56px * var(--arrow));
+    height: calc(90px * var(--arrow));
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.hint path {
+    stroke-dasharray: 1;
+    animation: hintDraw 1s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes hintIn {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes hintDraw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
 /* Phones show a smaller card on the last screen, so it grows to the size the other site opens with */
 .page[data-leaving] .side:last-child {
     transition:
@@ -497,11 +553,12 @@
     transition: opacity 0.5s 0.05s;
 }
 .page[data-leaving] .words,
+.page[data-leaving] .hint,
 .page[data-leaving] .dock {
     opacity: 0;
     transition: opacity 0.2s;
 }
-.page:has([data-open]) .words[data-on] {
+.page:has([data-open]) :is(.words, .hint)[data-on] {
     opacity: 0.22;
 }
 .words a {
@@ -1043,6 +1100,13 @@
     .hero .title {
         font-size: 18vw;
     }
+    .hint {
+        --arrow: 0.68;
+        font-size: 1.03em;
+    }
+    .hint svg {
+        stroke-width: 2.7;
+    }
     .end .title {
         font-size: 12.4vw;
     }
@@ -1221,6 +1285,10 @@
     .words {
         --top: 48svh;
     }
+    /* Room for the hint under the card */
+    .hero {
+        --top: 52.5svh;
+    }
     .work {
         --top: 44svh;
     }
@@ -1265,6 +1333,9 @@
 }
 
 @media (min-width: 761px) and (max-width: 999px) {
+    .hint {
+        font-size: 1em;
+    }
     .facts {
         font-size: 16.5px;
     }

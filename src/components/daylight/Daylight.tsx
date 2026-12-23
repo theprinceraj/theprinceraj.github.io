@@ -26,7 +26,7 @@ type Props = {
     screens: Screen[];
     menu: DockItem[];
     /** The other site, opened by turning the card over */
-    otherSite: { href: string; label: string };
+    otherSite: { href: string; label: string; hint: string };
 };
 
 /** A card on a wall while one day passes. Every screen of scrolling is an hour, and turns the card to the next thing. */
@@ -85,6 +85,16 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
                 <div className={styles.lamp} />
                 <div className={styles.stand}>
                     <div className={styles.shadow} />
+                    {/* The card itself is the real link, so this copy is only for people who can see it.
+                        Stays before the sides, because the last one is styled with :last-child. */}
+                    <div className={styles.hint} data-hint data-on="">
+                        <a href={otherSite.href} data-turns-site tabIndex={-1} aria-hidden>
+                            {otherSite.hint}
+                            <svg viewBox="0 0 56 90">
+                                <path pathLength="1" d="M20 86C62 78 62 20 4 14M14 5 3 14l11 9" />
+                            </svg>
+                        </a>
+                    </div>
                     {screens.map(({ id, kind, card, isWide }, index) => (
                         <div
                             key={id}

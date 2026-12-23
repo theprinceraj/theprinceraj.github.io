@@ -130,7 +130,7 @@ export default function FreelanceHome() {
                 site="freelance"
                 screens={screens}
                 menu={menu}
-                otherSite={{ href: recruiterHref, label: "Flip me if you're a recruiter" }}
+                otherSite={{ href: recruiterHref, label: "Flip me if you're a recruiter", hint: "Hiring? Try me the other way up" }}
             />
         </PickingProvider>
     );
