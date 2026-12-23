@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { SmallProject } from "@/content/home-content";
 import { external } from "./external";
-import { usePicker, usePicking } from "./picking";
+import { PickedCard, usePicker } from "./picking";
 import { ExternalIcon } from "./words";
 import styles from "./daylight.module.css";
 
@@ -15,26 +15,18 @@ const brand = ({ background, ink }: SmallProject) => ({ background, color: ink }
 // One size everywhere, so the card reuses the pictures the buttons have already loaded
 const Logo = ({ project }: { project: SmallProject }) => <Image src={project.logo} alt="" sizes="256px" />;
 
-/** A card in the product's own colours. Picking another project turns it over. */
-export const BuildsCard = ({ projects }: { projects: SmallProject[] }) => {
-    const { picked } = usePicking("builds");
-    return (
-        <div className={styles.build} aria-hidden>
-            <div className={styles.buildTurn} style={{ transform: `rotateY(${picked.turns * 180}deg)` }}>
-                {picked.sides.map((index, side) => {
-                    const project = projects[index];
-                    return (
-                        <div key={side} className={styles.buildSide} style={brand(project)}>
-                            <Logo project={project} />
-                            <b>{project.name}</b>
-                            <span>{project.runsOn}</span>
-                        </div>
-                    );
-                })}
+/** A card in the product's own colours. Picking another project slides it in. */
+export const BuildsCard = ({ projects }: { projects: SmallProject[] }) => (
+    <PickedCard id="builds" aria-hidden>
+        {(index) => (
+            <div className={styles.buildSide} style={brand(projects[index])}>
+                <Logo project={projects[index]} />
+                <b>{projects[index].name}</b>
+                <span>{projects[index].runsOn}</span>
             </div>
-        </div>
-    );
-};
+        )}
+    </PickedCard>
+);
 
 /** The logos to pick from, and the picked project in large type. Goes through them by itself until someone picks one. */
 export const BuildsWords = ({ title, projects }: { title: string; projects: SmallProject[] }) => {

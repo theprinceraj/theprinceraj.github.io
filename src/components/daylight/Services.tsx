@@ -2,34 +2,28 @@
 
 import type { Service } from "@/content/home-content";
 import { drawings } from "./drawings";
-import { usePicker, usePicking } from "./picking";
+import { PickedCard, usePicker } from "./picking";
 import { Suit } from "./Suit";
 import styles from "./daylight.module.css";
 
 // The drawings are finished by now and start over a second later
 const NEXT_AFTER_MS = 6250;
 
-/** A playing card that draws the picked service. Picking another turns it over. */
-export const ServicesCard = ({ services }: { services: Service[] }) => {
-    const { picked } = usePicking("services");
-    return (
-        <div className={styles.build} aria-hidden>
-            <div className={styles.buildTurn} style={{ transform: `rotateY(${picked.turns * 180}deg)` }}>
-                {picked.sides.map((index, side) => {
-                    const Drawing = drawings[services[index].drawing];
-                    return (
-                        <div key={side} className={`${styles.buildSide} ${styles.drawing}`}>
-                            <Suit site="freelance" />
-                            {/* The side coming up starts its drawing over; the one turning away keeps going */}
-                            <Drawing key={side === picked.turns % 2 ? picked.turns : picked.turns - 1} />
-                            <Suit site="freelance" />
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-};
+/** A playing card that draws the picked service. Picking another slides it in, and its drawing starts. */
+export const ServicesCard = ({ services }: { services: Service[] }) => (
+    <PickedCard id="services" aria-hidden>
+        {(index) => {
+            const Drawing = drawings[services[index].drawing];
+            return (
+                <div className={`${styles.buildSide} ${styles.drawing}`}>
+                    <Suit site="freelance" />
+                    <Drawing />
+                    <Suit site="freelance" />
+                </div>
+            );
+        }}
+    </PickedCard>
+);
 
 /** The services in large type. Goes through them by itself until someone picks one. */
 export const ServicesWords = ({ title, services, email }: { title: string; services: Service[]; email: string }) => {

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ClientQuote } from "@/content/home-content";
 import { external } from "./external";
-import { usePicker, usePicking } from "./picking";
+import { PickedCard, usePicker } from "./picking";
 import { Suit } from "./Suit";
 import { ExternalIcon } from "./words";
 import styles from "./daylight.module.css";
@@ -38,23 +38,18 @@ const Person = ({ person: { name, role, href } }: { person: ClientQuote }) => {
     );
 };
 
-/** A card with the person's photo, linked to their LinkedIn. Picking somebody else turns it over. */
-export const TestimonialsCard = ({ people }: { people: ClientQuote[] }) => {
-    const { picked } = usePicking("people");
-    return (
-        <div className={styles.build} data-pauses="people">
-            <div className={styles.buildTurn} style={{ transform: `rotateY(${picked.turns * 180}deg)` }}>
-                {picked.sides.map((index, side) => (
-                    <div key={side} className={`${styles.buildSide} ${styles.person}`} inert={side !== picked.turns % 2}>
-                        <Photo person={people[index]} />
-                        <Person person={people[index]} />
-                        <Suit site="freelance" />
-                    </div>
-                ))}
+/** A card with the person's photo, linked to their LinkedIn. Picking somebody else slides them in. */
+export const TestimonialsCard = ({ people }: { people: ClientQuote[] }) => (
+    <PickedCard id="people" data-pauses="people">
+        {(index) => (
+            <div className={`${styles.buildSide} ${styles.person}`}>
+                <Photo person={people[index]} />
+                <Person person={people[index]} />
+                <Suit site="freelance" />
             </div>
-        </div>
-    );
-};
+        )}
+    </PickedCard>
+);
 
 /** What the picked person said, in large type, and everyone's faces to pick from. */
 export const TestimonialsWords = ({ title, people }: { title: string; people: ClientQuote[] }) => {

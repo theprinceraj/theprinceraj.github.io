@@ -35,6 +35,8 @@
     position: fixed;
     inset: 0;
     overflow: hidden;
+    /* Focusing something on a card that is still sliding in would scroll a hidden overflow */
+    overflow: clip;
     background: var(--wall);
 }
 .light {
@@ -103,10 +105,11 @@
     top: var(--card-y);
     width: 0;
     height: 0;
-    perspective: 1800px;
 }
-.side,
-.shadow {
+/* Where one card and its shadow hang. engine.ts slides it in and out. */
+.place {
+    /* Which side its card comes from */
+    --from: -1;
     position: absolute;
     left: 0;
     top: 0;
@@ -114,11 +117,33 @@
     width: var(--tall);
     aspect-ratio: 5 / 7;
     border-radius: 14px;
+    perspective: 1800px;
+    display: none;
+    visibility: hidden;
+    pointer-events: none;
 }
-.side[data-side="wide"],
-.page[data-wide] .shadow {
+.place[data-right] {
+    --from: 1;
+}
+.place[data-near] {
+    display: block;
+}
+.place[data-shown] {
+    visibility: visible;
+    will-change: transform;
+}
+.place[data-on] {
+    pointer-events: auto;
+}
+.wide {
     width: var(--wide);
     aspect-ratio: 1.55;
+}
+.side,
+.shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
 }
 .shadow {
     opacity: var(--shade);
@@ -138,16 +163,12 @@
     filter: blur(calc(var(--shadow-blur) * var(--shadow-scale) * 1px));
 }
 .side {
-    display: none;
     background: #fff;
     color: var(--suit);
     transform: translateZ(calc(var(--lift) * 60px)) rotateY(var(--turn));
 }
-.side[data-on] {
-    display: block;
-}
 /* Paper takes on the colour of the light */
-.side[data-side="wide"]::after,
+.wide .side::after,
 .pips::after,
 .number::after,
 .buildSide::after,
@@ -195,11 +216,7 @@
 .hint {
     --arrow: 1;
     position: absolute;
-    left: 0;
-    top: 0;
-    translate: -50% -50%;
-    width: var(--tall);
-    aspect-ratio: 5 / 7;
+    inset: 0;
     font-weight: 500;
     font-size: 1.22em;
     line-height: 1.12;
@@ -254,7 +271,7 @@
     }
 }
 /* Phones show a smaller card on the last screen, so it grows to the size the other site opens with */
-.page[data-leaving] .side:last-child {
+.page[data-leaving] .place:last-child {
     transition:
         width 0.6s cubic-bezier(0.6, 0, 0.2, 1),
         top 0.6s cubic-bezier(0.6, 0, 0.2, 1);
@@ -348,19 +365,27 @@
     font-weight: 700;
 }
 
-/* Smaller builds: the card turns over inside its screen */
+/* Smaller builds: the card stays put, and the next product slides in over the last from the side the card came from */
 .build {
     position: absolute;
     inset: 0;
+    overflow: hidden;
+    overflow: clip;
     border-radius: inherit;
-    perspective: 1500px;
 }
-.buildTurn {
+.layer {
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    transform-style: preserve-3d;
-    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.layer[data-slides] {
+    animation: slideIn 0.55s cubic-bezier(0.3, 0, 0.1, 1);
+}
+@keyframes slideIn {
+    from {
+        transform: translateX(calc(var(--from) * 100%));
+        box-shadow: 0 0 40px #100e1e66;
+    }
 }
 .buildSide {
     position: absolute;
@@ -368,14 +393,10 @@
     display: grid;
     place-items: center;
     border-radius: inherit;
-    backface-visibility: hidden;
     container-type: inline-size;
     font-weight: 500;
     font-size: 7.6cqw;
     line-height: 1;
-}
-.buildSide + .buildSide {
-    transform: rotateY(180deg);
 }
 /* Some logos are as dark as the recruiters' night, so a faint edge keeps them off the wall */
 .page:not(.hearts) :is(.buildSide, .builds button) {
@@ -401,7 +422,7 @@
     opacity: 0.75;
 }
 
-/* What I do: the same turning card, with a drawing on it */
+/* What I do: the same card, with a drawing on it */
 .drawing {
     background: #fff;
     color: #23262d;
@@ -409,6 +430,10 @@
 .drawing > svg:not(.suit) {
     width: 78cqw;
     height: 97.5cqw;
+}
+/* Starts the drawing when its card comes into view */
+.place:not([data-shown]) .drawing > svg:not(.suit) {
+    display: none;
 }
 .drawing .suit {
     position: absolute;
@@ -426,7 +451,7 @@
     rotate: 180deg;
 }
 
-/* What people say: the same turning card, with a photo on it */
+/* What people say: the same card, with a photo on it */
 .person {
     background: #fff;
     color: #23262d;
@@ -444,6 +469,11 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+}
+/* Inside the edge, because the card cuts off what is outside it */
+.person a:focus-visible {
+    outline-color: #23262d;
+    outline-offset: -6px;
 }
 .person b,
 .person span {
@@ -565,7 +595,7 @@
     display: none;
 }
 
-/* The words beside it. Each screen holds one screenful of scrolling while its words stay put. */
+/* The words beside it. Each screen holds one screenful of scrolling, and engine.ts moves its words in and out. */
 .screen {
     position: relative;
     height: 100svh;
@@ -585,13 +615,13 @@
     margin: 0 -8px;
     padding: 8px;
     transform: translateY(-50%);
-    opacity: 0;
-    transition: opacity 0.22s;
+    /* 1 while they are in place, less as they move away */
+    opacity: var(--here, 0);
+    transition: opacity 0.15s;
 }
 .words[data-on] {
     pointer-events: auto;
-    opacity: 1;
-    transition: opacity 0.5s 0.05s;
+    opacity: var(--here, 1);
 }
 .page[data-leaving] .words,
 .page[data-leaving] .hint,
@@ -710,6 +740,13 @@
 .list,
 .end {
     right: max(5vw, 124px);
+}
+/* Cards hang on the left and the right in turn, so the words do too. Phones have one above the other. */
+@media (min-width: 761px) {
+    .words[data-right] {
+        left: 6vw;
+        right: 53vw;
+    }
 }
 .items b {
     display: block;
@@ -1119,8 +1156,7 @@
         font-size: 16.5px;
         line-height: 1.32;
     }
-    .side,
-    .shadow,
+    .place,
     .prince,
     .face {
         border-radius: 11px;
@@ -1162,8 +1198,7 @@
         margin-top: 16px;
         padding-right: 62px;
     }
-    .page:not([data-leaving]):has(.facts) .side:last-child,
-    .page:not([data-leaving]):has(.facts):has(.side:last-child[data-on]) .shadow {
+    .page:not([data-leaving]):has(.facts) .place:last-child {
         --tall: 21svh;
         top: calc(20svh - var(--card-y));
     }
@@ -1214,13 +1249,11 @@
     .items li:last-child {
         padding-right: 62px;
     }
-    .side:has(.pips),
-    .page:has(.side[data-on] .pips) .shadow {
+    .place:has(.pips) {
         --tall: 17svh;
         top: calc(18svh - var(--card-y));
     }
-    .side:has(.build),
-    .page:has(.side[data-on] .build) .shadow {
+    .place:has(.build) {
         --tall: 24svh;
         top: calc(23svh - var(--card-y));
     }
@@ -1244,8 +1277,7 @@
         margin-top: 8px;
         font-size: 20px;
     }
-    .side:has(.person, .drawing),
-    .page:has(.side[data-on] :is(.person, .drawing)) .shadow {
+    .place:has(.person, .drawing) {
         --tall: 27svh;
         top: calc(23svh - var(--card-y));
     }
@@ -1349,8 +1381,7 @@
     .work .note:nth-last-child(2) {
         padding-right: 62px;
     }
-    .page:not([data-leaving]):has(.facts) .side:last-child,
-    .page:not([data-leaving]):has(.facts):has(.side:last-child[data-on]) .shadow {
+    .page:not([data-leaving]):has(.facts) .place:last-child {
         --tall: 17svh;
         top: calc(17svh - var(--card-y));
     }
@@ -1615,7 +1646,7 @@
         font-size: 13.5px;
         line-height: 1.2;
     }
-    .list:has(.job) {
+    .list:has(.job):not([data-right]) {
         left: 41vw;
     }
     .items:has(.job) {

@@ -52,7 +52,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const rgb = (a: RGB, b: RGB, t: number) => `rgb(${a.map((value, n) => Math.round(mix(value, b[n], t))).join(" ")})`;
 const isLight = (colour: RGB) => colour[0] > 128;
 
-/** The light part-way between two hours. `turned` is true once the card has passed its edge. */
+/** The light part-way between two hours. `turned` is true once the next card has taken over. */
 export const lightBetween = (from: Hour, to: Hour, t: number, turned: boolean) => {
     const nearest = turned ? to : from;
     // Text going from dark to light switches in one go, so it is never a muddy grey halfway

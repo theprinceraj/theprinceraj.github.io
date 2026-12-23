@@ -1,13 +1,16 @@
 "use client";
 
-import { createContext, PointerEvent, ReactNode, use, useEffect, useEffectEvent, useRef, useState } from "react";
+import { ComponentProps, createContext, PointerEvent, ReactNode, use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { prefersLessMotion } from "./engine";
+import styles from "./daylight.module.css";
 
 // Passing over a button on the way to another one doesn't pick it
 const HOVER_MS = 90;
 // Until the card is edge-on, about this long into a turn, its new side can't be seen yet
 const UNSEEN_MS = 200;
 const CHECK_MS = 250;
+// More than anyone can pick while one item is still sliding in
+const MOST_LAYERS = 6;
 
 type Picked = {
     index: number;
@@ -54,6 +57,45 @@ export const PickingProvider = ({ children }: { children: ReactNode }) => {
     };
 
     return <PickingContext value={{ picks, pick }}>{children}</PickingContext>;
+};
+
+type PickedCardProps = Omit<ComponentProps<"div">, "children"> & { id: string; children: (index: number) => ReactNode };
+
+/** A card that stays where it is while the picked item slides in over the one before. */
+export const PickedCard = ({ id, children, ...props }: PickedCardProps) => {
+    const { index } = usePicking(id).picked;
+    // The newest is on top. The ones below only stay until it covers them.
+    const [layers, setLayers] = useState([{ serial: 0, index, isSliding: false }]);
+    const top = layers[layers.length - 1];
+    if (top.index !== index) {
+        const isSliding = !prefersLessMotion();
+        const next = { serial: top.serial + 1, index, isSliding };
+        setLayers(isSliding ? [...layers, next].slice(-MOST_LAYERS) : [next]);
+    }
+
+    // Once landed it no longer has the animation, or coming back to its screen would play it again
+    const land = (serial: number) =>
+        setLayers((all) =>
+            all
+                .filter((layer) => layer.serial >= serial)
+                .map((layer) => (layer.serial === serial ? { ...layer, isSliding: false } : layer)),
+        );
+
+    return (
+        <div className={styles.build} {...props}>
+            {layers.map((layer) => (
+                <div
+                    key={layer.serial}
+                    className={styles.layer}
+                    data-slides={layer.isSliding ? "" : undefined}
+                    inert={layer !== top}
+                    // The drawings inside have animations of their own
+                    onAnimationEnd={(event) => event.target === event.currentTarget && land(layer.serial)}>
+                    {children(layer.index)}
+                </div>
+            ))}
+        </div>
+    );
 };
 
 /** Goes through the items by itself while its screen is showing, until someone picks one. */

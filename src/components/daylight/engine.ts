@@ -1,9 +1,13 @@
 import { hourOf, lightBetween, Site } from "./hours";
 
 const TURN_MS = 620;
-// The card starts turning this far into the scroll between two screens, and has landed by TURN_END
-const TURN_START = 0.24;
-const TURN_END = 0.76;
+// The cards start moving this far into the scroll between two screens, and have landed by MOVE_END
+const MOVE_START = 0.2;
+const MOVE_END = 0.8;
+// How far a card slides to be off its side of the screen, and how far from the left ones the right ones hang, in screen widths
+const SLIDE = 0.62;
+const PHONE_SLIDE = 1.2;
+const RIGHT_X = 0.46;
 
 // The light is soft, so it is drawn small and stretched to fill the room
 const LIGHT_SCALE = 1 / 3;
@@ -24,12 +28,16 @@ type Options = {
 export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Options) => {
     const sections = [...root.querySelectorAll<HTMLElement>("[data-screen]")];
     const words = [...root.querySelectorAll<HTMLElement>("[data-words]")];
-    const sides = [...root.querySelectorAll<HTMLElement>("[data-side]")];
+    const places = [...root.querySelectorAll<HTMLElement>("[data-place]")];
+    const lamp = root.querySelector<HTMLElement>("[data-lamp]");
     const hint = root.querySelector<HTMLElement>("[data-hint]");
     const last = sections.length - 1;
     const context = canvas.getContext("2d");
     const picture = new Image();
     let position = 0;
+    // The screen in view as the cards see it: they rest for a while at each one
+    let shownAt = 0;
+    const cardX = places.map(() => 0);
     let screenHeight = sections[0].offsetHeight;
     let focusBeforeLeaving: Element | null = null;
     let screen = -1;
@@ -86,13 +94,49 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         drawLight();
     };
 
+    const isRight = (index: number) => index % 2 === 1;
+    const restX = (index: number) => (isRight(index) && !room.isPhone ? RIGHT_X * room.width : 0);
+
     const showOnly = (elements: HTMLElement[], index: number) =>
         elements.forEach((element, n) => element.toggleAttribute("data-on", n === index));
 
-    /** Turns the card, from 0 (this side) to 1 (the next side). The sides swap at 0.5, when it is edge-on. */
+    const placeCard = (index: number, x: number) => {
+        cardX[index] = x;
+        places[index].style.transform = `translateX(${x}px)`;
+    };
+
+    /** Slides every card to where it belongs. `at` is the screen in view, and in between while they move. */
+    const placeCards = (at: number, nearest: number) => {
+        const isStill = prefersLessMotion();
+        const slide = room.width * (room.isPhone ? PHONE_SLIDE : SLIDE);
+        shownAt = at;
+        places.forEach((place, index) => {
+            const away = index - at;
+            // The next card is laid out before it is seen, so its picture is ready
+            place.toggleAttribute("data-near", Math.abs(away) <= 1);
+            place.toggleAttribute("data-shown", isStill ? index === nearest : Math.abs(away) < 1);
+            placeCard(index, restX(index) + (isStill ? 0 : (isRight(index) ? 1 : -1) * Math.min(1, Math.abs(away)) * slide));
+        });
+        showOnly(places, nearest);
+    };
+
+    const placeWords = (at: number, nearest: number) => {
+        const isStill = prefersLessMotion();
+        // On phones all the words share one spot under the card, so they move less and one is gone before the next shows
+        const rise = screenHeight * (room.isPhone ? 0.16 : 1);
+        const fade = room.isPhone ? 2.3 : 1.8;
+        words.forEach((element, index) => {
+            const away = clamp(index - at, -1, 1);
+            element.style.setProperty("--here", `${isStill ? Number(index === nearest) : clamp(1 - Math.abs(away) * fade)}`);
+            element.style.translate = isStill ? "" : `0 ${away * rise}px`;
+        });
+        showOnly(words, nearest);
+    };
+
+    /** Turns the card over, from 0 (this site) to 1 (the other one). The cards swap at 0.5, when it is edge-on. */
     const turnCard = (progress: number) => {
         const eased = ease(progress);
-        const degrees = prefersLessMotion() ? 0 : (progress >= 0.5 ? eased - 1 : eased) * 180;
+        const degrees = (progress >= 0.5 ? eased - 1 : eased) * 180;
         setVariables({
             "--turn": `${degrees}deg`,
             "--lift": `${Math.sin(progress * Math.PI)}`,
@@ -100,26 +144,20 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         });
     };
 
-    const showSide = (index: number) => {
-        root.toggleAttribute("data-wide", sides[index].dataset.side === "wide");
-        showOnly(sides, index);
-    };
-
     const paint = () => {
         if (leaving) return;
         position = clamp(window.scrollY / screenHeight, 0, last);
         const from = Math.floor(position);
         const to = Math.min(from + 1, last);
-        const progress = from === to ? 0 : clamp((position - from - TURN_START) / (TURN_END - TURN_START));
-        const turned = progress >= 0.5;
-        const nearest = turned ? to : from;
+        const moved = ease(clamp((position - from - MOVE_START) / (MOVE_END - MOVE_START)));
+        const isPastHalf = moved >= 0.5;
+        const nearest = isPastHalf ? to : from;
 
-        showLight(lightBetween(hourOf(site, from), hourOf(site, to), position - from, turned));
-        turnCard(progress);
-        showSide(nearest);
-        showOnly(words, progress > 0.3 && progress < 0.7 ? -1 : nearest);
-        // Its arrow points at the first card, so it goes as soon as that card moves
-        hint?.toggleAttribute("data-on", position < TURN_START);
+        showLight(lightBetween(hourOf(site, from), hourOf(site, to), position - from, isPastHalf));
+        placeCards(from + moved, nearest);
+        placeWords(from + moved, nearest);
+        if (lamp) lamp.style.translate = `calc(-50% + ${restX(from) + (restX(to) - restX(from)) * moved}px) -50%`;
+        hint?.toggleAttribute("data-on", position < MOVE_START);
         if (nearest !== screen) {
             screen = nearest;
             onScreen(nearest);
@@ -133,16 +171,19 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         root.dataset.leaving = "";
         const from = hourOf(site, Math.round(position));
         const to = hourOf(site === "recruiter" ? "freelance" : "recruiter", 0);
-        // Any other card first turns into the prince on the first screen, which is what the other site opens with
-        const isPrince = !!sides[screen].querySelector("[data-turns-site]");
+        // The other site opens with the prince on the left. A prince goes there while it turns, and any other card turns into one.
+        const isPrince = !!places[screen].querySelector("[data-turns-site]");
+        const startX = cardX[screen];
+        const startAt = shownAt;
         const start = performance.now();
         const step = (now: number) => {
             const t = clamp((now - start) / TURN_MS);
             showLight(lightBetween(from, to, ease(t), t >= 0.5));
-            if (!isPrince) {
-                turnCard(t);
-                if (t >= 0.5) showSide(0);
-            }
+            const showing = !isPrince && t >= 0.5 ? 0 : screen;
+            if (!isPrince) turnCard(t);
+            // A card caught on its way in or out carries on out
+            placeCards(showing === screen ? startAt + (screen - startAt) * ease(t) : 0, showing);
+            placeCard(showing, startX * (1 - ease(t)));
             if (t < 1) frame = requestAnimationFrame(step);
             else window.location.assign(href);
         };
@@ -152,8 +193,10 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
     // Coming back through the browser's page cache would otherwise show the card still turned over
     const reset = (event: PageTransitionEvent) => {
         if (!event.persisted) return;
+        cancelAnimationFrame(frame);
         leaving = false;
         delete root.dataset.leaving;
+        turnCard(0);
         paint();
     };
 
@@ -174,13 +217,15 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         focusBeforeLeaving = document.activeElement;
     };
 
-    // Tabbing into a screen that isn't showing yet scrolls to it
+    // Tabbing into a screen that isn't showing yet, or is still on its way, scrolls to it
     const followFocus = (event: FocusEvent) => {
         const isReturning = event.target === focusBeforeLeaving;
         focusBeforeLeaving = null;
         if (isReturning) return;
         const index = sections.findIndex((section) => section.contains(event.target as Node));
-        if (index >= 0 && index !== screen) sections[index].scrollIntoView({ behavior: "instant" });
+        // A press on a button that is on its way shouldn't move it from under the pointer
+        const isOnItsWay = Math.abs(position - index) > MOVE_START && (event.target as Element).matches(":focus-visible");
+        if (index >= 0 && (index !== screen || isOnItsWay)) sections[index].scrollIntoView({ behavior: "instant" });
     };
 
     picture.onload = drawLight;

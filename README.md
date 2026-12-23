@@ -25,7 +25,7 @@ The source of my two portfolio sites. They share one design, one codebase and on
 
 - **A card with two heads.** Spades for recruiters, hearts for clients. Click it and it turns over to the other site
 - **Daylight that moves.** Each screen is an hour of the day, and the window light and shadows change as you scroll
-- **One card all the way down.** It turns to show each project, role, service and testimonial
+- **Cards from both sides.** Each project, role, service and testimonial has its own card, sliding in from the left and the right in turn
 - **An envelope for new clients.** They fill in a short slip and it opens as a ready email
 - Blog index with topic filters, a sponsor page and a 404 page in the same style
 - Works on desktop and mobile, with a keyboard, and with reduced motion

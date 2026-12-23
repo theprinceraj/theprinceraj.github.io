@@ -3,7 +3,7 @@
    don't jump. Without its animation, each part rests in the finished picture. */
 .sheet {
     --loop: 7s;
-    /* Lets the card finish turning first */
+    /* Lets the card finish sliding in first */
     --wait: 0.45s;
     --out: cubic-bezier(0.22, 0.8, 0.25, 1);
     --in-out: cubic-bezier(0.6, 0, 0.3, 1);

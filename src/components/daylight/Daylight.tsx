@@ -30,7 +30,7 @@ type Props = {
     otherSite: { href: string; label: string; hint: string };
 };
 
-/** A card on a wall while one day passes. Every screen of scrolling is an hour, and turns the card to the next thing. */
+/** Cards on a wall while one day passes. Every screen of scrolling is an hour, and slides the next card in from alternate sides. */
 export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
     const [current, setCurrent] = useState(0);
     const rootRef = useRef<HTMLDivElement>(null);
@@ -110,46 +110,59 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
                     />
                     <canvas ref={canvasRef} />
                 </div>
-                <div className={styles.lamp} />
+                <div className={styles.lamp} data-lamp />
                 <div className={styles.stand}>
-                    <div className={styles.shadow} />
-                    {/* The card itself is the real link, so this copy is only for people who can see it.
-                        Stays before the sides, because the last one is styled with :last-child. */}
-                    <div className={styles.hint} data-hint data-on="">
-                        <a href={otherSite.href} data-turns-site tabIndex={-1} aria-hidden>
-                            {otherSite.hint}
-                            <svg viewBox="0 0 56 90">
-                                <path pathLength="1" d="M20 86C62 78 62 20 4 14" />
-                                <path pathLength="1" d="M14 5 3 14l11 9" />
-                            </svg>
-                        </a>
-                    </div>
-                    {screens.map(({ id, kind, card, isWide }, index) => (
-                        <div
-                            key={id}
-                            className={styles.side}
-                            data-side={kind === "work" || isWide ? "wide" : "tall"}
-                            data-on={index === 0 ? "" : undefined}>
-                            {card ?? (
-                                <a
-                                    href={otherSite.href}
-                                    className={styles.prince}
-                                    aria-label={otherSite.label}
-                                    title={otherSite.label}
-                                    data-turns-site
-                                    onPointerMove={handleMove}
-                                    onPointerLeave={(event) => tilt(event.currentTarget, 0, 0)}>
-                                    <PrinceFace site={site} />
-                                </a>
-                            )}
-                        </div>
-                    ))}
+                    {screens.map(({ id, kind, card, isWide }, index) => {
+                        const first = index === 0 ? "" : undefined;
+                        return (
+                            <div
+                                key={id}
+                                className={`${styles.place} ${kind === "work" || isWide ? styles.wide : ""}`}
+                                data-place
+                                data-right={index % 2 ? "" : undefined}
+                                data-near={first}
+                                data-shown={first}
+                                data-on={first}>
+                                <div className={styles.shadow} />
+                                {index === 0 && (
+                                    // The card itself is the real link, so this copy is only for people who can see it
+                                    <div className={styles.hint} data-hint data-on="">
+                                        <a href={otherSite.href} data-turns-site tabIndex={-1} aria-hidden>
+                                            {otherSite.hint}
+                                            <svg viewBox="0 0 56 90">
+                                                <path pathLength="1" d="M20 86C62 78 62 20 4 14" />
+                                                <path pathLength="1" d="M14 5 3 14l11 9" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                )}
+                                <div className={styles.side}>
+                                    {card ?? (
+                                        <a
+                                            href={otherSite.href}
+                                            className={styles.prince}
+                                            aria-label={otherSite.label}
+                                            title={otherSite.label}
+                                            data-turns-site
+                                            onPointerMove={handleMove}
+                                            onPointerLeave={(event) => tilt(event.currentTarget, 0, 0)}>
+                                            <PrinceFace site={site} />
+                                        </a>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
             <main>
                 {screens.map(({ id, kind, words }, index) => (
                     <section key={id} id={id} data-screen className={styles.screen}>
-                        <div className={`${styles.words} ${styles[kind]}`} data-words data-on={index === 0 ? "" : undefined}>
+                        <div
+                            className={`${styles.words} ${styles[kind]}`}
+                            data-words
+                            data-right={index % 2 ? "" : undefined}
+                            data-on={index === 0 ? "" : undefined}>
                             {words}
                         </div>
                     </section>
