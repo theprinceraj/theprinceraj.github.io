@@ -13,6 +13,7 @@ import {
     llmsPractice,
 } from "@/content/llms-content";
 import { projects, type Project } from "@/content/projects";
+import { experience, freelanceOrigin, services } from "@/content/home-content";
 
 function escapeXml(unsafe: string) {
     return unsafe.replace(/[<>&'"]/g, (character) => {
@@ -64,6 +65,9 @@ function projectSection(project: Project) {
 const products = projects.filter((project) => project.kind === "product");
 const otherProjects = projects.filter((project) => project.kind === "project");
 
+const experienceLines = experience.map(({ title, dates, body }) => `- ${title} (${dates})${body ? `: ${body}` : ""}`);
+const serviceLines = services.map(({ name, body }) => `- ${name}: ${body}`);
+
 const contactLines = [`- [Email](mailto:${email})`, ...footerLinks.map((link) => `- [${link.title}](${link.href})`)];
 
 export function buildLlmsTxt() {
@@ -76,6 +80,7 @@ export function buildLlmsTxt() {
         "",
         "## Pages",
         `- [Home](${siteOrigin}/): Portfolio with featured projects, testimonials and contact details`,
+        `- [Freelance](${freelanceOrigin}/): Services, work and testimonials for clients who want to hire him`,
         `- [Blogs](${siteOrigin}/blogs): Index of his engineering blog posts`,
         `- [Full profile](${siteOrigin}/llms.full.txt): Long version of this file with project details, professional work and testimonials`,
         "",
@@ -84,6 +89,12 @@ export function buildLlmsTxt() {
         "",
         "## Projects",
         ...otherProjects.map((project) => linkLine(project.name, project.summary, project.url ?? project.repo)),
+        "",
+        "## Experience",
+        ...experienceLines,
+        "",
+        "## Freelance services",
+        ...serviceLines,
         "",
         "## Professional work",
         ...llmsProfessionalWork.map((work) => `- ${work.title}: ${work.summary}`),
@@ -122,6 +133,12 @@ export function buildLlmsFullTxt() {
         "## Projects",
         "",
         ...otherProjects.flatMap(projectSection),
+        "## Experience",
+        ...experienceLines,
+        "",
+        "## Freelance services",
+        ...serviceLines,
+        "",
         "## Professional work",
         "Client names and product specifics are confidential, so this section describes the type of work only.",
         "",

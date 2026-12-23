@@ -1,5 +1,6 @@
 // Source for /llms.txt and /llms.full.txt (built in src/lib/seo-files.ts). Projects live in projects.ts.
 // Professional work is described by type and stack only: client names and product specifics are confidential.
+// Freelance clients are named only with their permission. Roles and dates come from home-content.ts.
 import { siteOrigin } from "@/content/site-content";
 
 export type LlmsWorkItem = {
@@ -9,14 +10,14 @@ export type LlmsWorkItem = {
 };
 
 export const llmsSummary =
-    "Prince Raj is a full-stack developer and computer science undergraduate from India who builds production SaaS products, backend systems and AI infrastructure, mostly in TypeScript with NestJS, Next.js, MongoDB, PostgreSQL and Supabase.";
+    "Prince Raj is a full-stack developer and AI and ML undergraduate from India who builds production SaaS products, backend systems and AI infrastructure, mostly in TypeScript with NestJS, Next.js, MongoDB, PostgreSQL and Supabase.";
 
 export const llmsIntro = [
-    "He is the creator of GST Reco Pro (gstrecopro.in), a privacy-first SaaS that converts Indian GST portal PDFs into Excel entirely in the browser, and wakacraft (wakacraft.tech), an open-source, self-hostable alternative to WakaTime. He works professionally as a backend engineer on multi-tenant business platforms, takes freelance projects, writes engineering blogs on Medium, and is a co-inventor on a published Indian patent application for an IoT-enabled predictive farming system.",
+    "He is the creator of GST Reco Pro (gstrecopro.in), a privacy-first SaaS that converts Indian GST portal PDFs into Excel entirely in the browser, and wakacraft (wakacraft.tech), an open-source, self-hostable alternative to WakaTime. He works as a full stack developer at Zethy, takes freelance projects (freelance.theprinceraj.in), writes engineering blogs on Medium, and is a co-inventor on a published Indian patent application for an IoT-enabled predictive farming system.",
 ];
 
 export const llmsAbout = [
-    "Prince Raj is a full-stack developer and computer science undergraduate from India. He builds production-grade web applications, backend systems, SaaS products and AI infrastructure, and he is most at home on the backend: API design, authentication, payments, database design, queues and background jobs.",
+    "Prince Raj is a full-stack developer and AI and ML undergraduate from India. He builds production-grade web applications, backend systems, SaaS products and AI infrastructure, and he is most at home on the backend: API design, authentication, payments, database design, queues and background jobs.",
     "His main product is GST Reco Pro, a tax compliance SaaS for Chartered Accountants and tax consultants in India. It turns GSTR-1, GSTR-3B and TDS challan PDFs from the GST portal into structured Excel workbooks without uploading any taxpayer data: all parsing and spreadsheet generation runs in the browser. The product had over 165 users and had processed over 10,000 PDFs as of 23/12/2026.",
     "He also builds open-source and personal tools, among them wakacraft (a WakaTime-compatible coding time tracker), Project Sentinel (a governance proxy that redacts PII and blocks prompt injection before prompts reach an LLM), Qoody (an on-device Android expense tracker for Indian UPI and bank payments) and Smart Paste (a Windows clipboard app that uses AI to pick what to paste).",
     "Professionally he works as a backend engineer on multi-tenant business platforms built with NestJS on Fastify, MongoDB, Zod, RabbitMQ, Redis and AWS S3, and on installable Next.js PWAs. As a freelancer he has built e-commerce, agency and startup backends for clients who describe him as dependable, clear about timelines and quick to learn unfamiliar platforms.",
@@ -102,7 +103,8 @@ export const llmsProfessionalStack = [
 ];
 
 export const llmsFreelanceWork = [
-    "Personalised photo album e-commerce platform: lead contributor (about 70% of commits) to a Turborepo with a Next.js storefront and admin panel and a NestJS API (Prisma, Razorpay, AWS S3, Redis, Inngest, React Email)",
+    "The Story Album Company (https://thestoryalbum.com), a shop for personalised photo albums: lead contributor (about 70% of commits) to a Turborepo with a Next.js storefront and admin panel and a NestJS API (Prisma, Razorpay, AWS S3, Redis, Inngest, React Email)",
+    "Smoke & Sage (https://smokeandsage.in): Shopify store for a small-batch herbal blend brand",
     "Shopify store build for an e-commerce brand, delivered 15 days ahead of schedule",
     "Marketing agency website (Grown Up Marketing)",
     "Backend development for startups including MindMates and studentpreneur.club",

@@ -53,11 +53,10 @@ export const personLd = {
         "Prisma",
         "Cloud Deployment",
     ],
-    worksFor: {
-        "@type": "Organization",
-        name: gstRecoPro?.name,
-        url: gstRecoPro?.url,
-    },
+    worksFor: [
+        { "@type": "Organization", name: "Zethy" },
+        { "@type": "Organization", name: gstRecoPro?.name, url: gstRecoPro?.url },
+    ],
 };
 
 export const websiteLd = {

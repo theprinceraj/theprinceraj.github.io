@@ -1,5 +1,5 @@
-// One entry per project. Entries with `featured` appear as cards on the homepage;
-// every entry appears in /llms.txt and /llms.full.txt.
+// One entry per project; every entry appears in /llms.txt and /llms.full.txt.
+// The homepages use home-content.ts. `featured` belongs to the previous design in src/sections.
 import { StaticImageData } from "next/image";
 import gstRecoProPage from "@/assets/images/gst-reco-pro-page.webp";
 import sentinelPage from "@/assets/images/sentinel-landing-page.webp";
@@ -66,6 +66,19 @@ export const projects: Project[] = [
             "Hosted instance at wakacraft.tech, or self-host it",
         ],
         stack: ["Next.js 16", "TypeScript", "MongoDB", "Mongoose", "Zod", "Better Auth", "Tailwind CSS", "shadcn/ui", "Vitest"],
+    },
+    {
+        name: "Qubrix",
+        year: "2026",
+        kind: "project",
+        repo: "https://github.com/theprinceraj/qubrix",
+        summary: "Benchmarking platform for AI coding agents that will run an agent's code in isolation and report which tests pass (in development).",
+        details: [
+            "Runs untrusted Python with time, CPU and memory limits",
+            "Docker isolation is underway",
+            "Built to learn how code execution and isolation work",
+        ],
+        stack: ["Python", "Linux", "Docker"],
     },
     {
         name: "Project Sentinel",
