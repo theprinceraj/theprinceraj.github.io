@@ -43,11 +43,42 @@
     top: 0;
     width: 100%;
     height: 100lvh;
-    opacity: 0;
-}
-.light[data-lit] {
     opacity: var(--glow);
     animation: sunrise 0.7s backwards;
+}
+.light canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+/* The same light as the canvas draws, for the moment before it has loaded. Keep in step with drawLight in engine.ts. */
+.firstLight {
+    position: absolute;
+    left: calc((var(--window-x) - 8) * 1%);
+    top: calc(var(--window-y) * 1svh);
+    width: 58%;
+    height: 96svh;
+    transform-origin: 0 0;
+    transform: skew(var(--lean), calc(var(--lean) * -0.42));
+}
+.firstLight::before {
+    content: "";
+    position: absolute;
+    inset: -3.75% -5%;
+    background: var(--sun);
+    mask: var(--window) 0 0 / 100% 100% no-repeat;
+}
+.light:has([data-lit]) .firstLight {
+    display: none;
+}
+/* Coming from the other site, only the words are new */
+:global(html[data-arriving]) .light {
+    animation: none;
+}
+:global(html[data-arriving]) .page > main,
+:global(html[data-arriving]) .dock {
+    animation: hintIn 0.4s backwards;
 }
 @keyframes sunrise {
     from {
@@ -1099,6 +1130,11 @@
     }
     .hero .title {
         font-size: 18vw;
+    }
+    .firstLight {
+        left: calc((var(--window-x) * 1.1 - 26) * 1%);
+        width: 120%;
+        height: 66svh;
     }
     .hint {
         --arrow: 0.68;

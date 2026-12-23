@@ -69,10 +69,20 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         for (const [name, value] of Object.entries(variables)) root.style.setProperty(name, value);
     };
 
+    /** Until the canvas is lit, the copy of the light in the page has to match the hour too: a page can open partway down. */
+    const placeFirstLight = () => {
+        const firstLight = canvas.previousElementSibling;
+        if (canvas.dataset.lit !== undefined || !(firstLight instanceof HTMLElement)) return;
+        const [x, y, lean] = light.window;
+        const values = { "--window-x": `${x}`, "--window-y": `${y}`, "--lean": `${lean}deg`, "--sun": light.sun };
+        for (const [name, value] of Object.entries(values)) firstLight.style.setProperty(name, value);
+    };
+
     const showLight = (next: typeof light) => {
         light = next;
         setVariables(light.css);
         document.body.style.backgroundColor = light.css["--wall"];
+        placeFirstLight();
         drawLight();
     };
 

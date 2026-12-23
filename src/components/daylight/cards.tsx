@@ -4,6 +4,7 @@ import spadePrince from "@/assets/images/card-prince-spade.webp";
 import { Site } from "./hours";
 import { Suit } from "./Suit";
 import styles from "./daylight.module.css";
+import firstPaint from "./firstPaint.module.css";
 
 const Half = ({ site }: { site: Site }) => (
     <span className={`${styles.half} ${site === "recruiter" ? styles.spadeHalf : styles.heartHalf}`}>
@@ -11,6 +12,7 @@ const Half = ({ site }: { site: Site }) => (
             src={site === "recruiter" ? spadePrince : heartPrince}
             alt=""
             loading="eager"
+            className={site === "recruiter" ? firstPaint.spade : firstPaint.heart}
             sizes="(min-width: 761px) 16vw, 32vw"
         />
         <span className={styles.index}>

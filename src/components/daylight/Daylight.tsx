@@ -8,6 +8,7 @@ import { Dock, DockItem } from "./Dock";
 import { prefersLessMotion, startDaylight } from "./engine";
 import { hourOf, lightBetween, Site } from "./hours";
 import styles from "./daylight.module.css";
+import firstPaint from "./firstPaint.module.css";
 
 const afacad = Afacad({ subsets: ["latin"], variable: "--font-afacad" });
 
@@ -69,6 +70,7 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
     };
 
     const start = hourOf(site, 0);
+    const [windowX, windowY, lean] = start.window;
     const activeHref = menu.findLast(({ href }) => {
         const index = screens.findIndex((screen) => href === `#${screen.id}`);
         return index >= 0 && index <= current;
@@ -80,8 +82,34 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
             onClick={handleClick}
             className={`${afacad.variable} ${styles.page} ${site === "freelance" ? styles.hearts : ""}`}
             style={lightBetween(start, start, 0, false).css as CSSProperties}>
+            {/* Runs before the first paint: someone who just turned the card has already seen this wall lit */}
+            <script
+                dangerouslySetInnerHTML={{
+                    __html: `if(document.referrer.startsWith(${JSON.stringify(otherSite.href)}))document.documentElement.dataset.arriving=""`,
+                }}
+            />
+            {/* Browsers that can open the other site in the background do so once someone points at the card */}
+            <script
+                type="speculationrules"
+                dangerouslySetInnerHTML={{
+                    __html: JSON.stringify({ prerender: [{ urls: [otherSite.href], eagerness: "moderate" }] }),
+                }}
+            />
             <div className={styles.room}>
-                <canvas ref={canvasRef} className={styles.light} aria-hidden />
+                <div className={styles.light} aria-hidden>
+                    <div
+                        className={`${styles.firstLight} ${firstPaint.window}`}
+                        style={
+                            {
+                                "--window-x": windowX,
+                                "--window-y": windowY,
+                                "--lean": `${lean}deg`,
+                                "--sun": `rgb(${start.sun.join(" ")})`,
+                            } as CSSProperties
+                        }
+                    />
+                    <canvas ref={canvasRef} />
+                </div>
                 <div className={styles.lamp} />
                 <div className={styles.stand}>
                     <div className={styles.shadow} />
