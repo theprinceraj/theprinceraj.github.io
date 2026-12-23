@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Inter, Calistoga } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
-import { twMerge } from "tailwind-merge";
 import { siteOrigin } from "@/content/site-content";
 import { personLd, shareImagePath, websiteLd } from "@/content/structured-data";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const calistoga = Calistoga({ subsets: ["latin"], variable: "--font-serif", weight: ["400"] });
 
 const tabTitle = "Prince Raj | Software Engineer";
 const shareTitle = "Prince Raj | Full Stack Developer";
@@ -66,8 +61,7 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="en" suppressHydrationWarning>
-            <body
-                className={twMerge(inter.variable, calistoga.variable, "bg-gray-900 text-white font-sans antialiased")}>
+            <body className="antialiased">
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
                 <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }} />
                 <Script

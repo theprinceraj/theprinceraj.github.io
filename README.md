@@ -49,11 +49,10 @@ The source of my two portfolio sites. They share one design, one codebase and on
 │   ├── app/                  # Pages, layout, and the sitemap/robots/rss/llms routes
 │   │   ├── page.tsx          # Recruiter homepage
 │   │   └── freelance/        # Freelance homepage
-│   ├── assets/               # Icons and images imported by components
-│   ├── components/daylight/  # The current design: card, light, menu and every section
+│   ├── assets/               # Images imported by components
+│   ├── components/daylight/  # The design: card, light, menu and every section
 │   ├── content/              # All site content (see below)
-│   ├── lib/                  # Builders for rss.xml, llms.txt and llms.full.txt
-│   └── sections/             # The previous design, kept for reference
+│   └── lib/                  # Builders for rss.xml, llms.txt and llms.full.txt
 ├── next.config.mjs           # Includes the rewrite that serves the freelance subdomain
 └── package.json
 ```

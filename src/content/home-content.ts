@@ -135,7 +135,7 @@ export const smallerProjects: SmallProject[] = [
     },
 ];
 
-export type Job = {
+type Job = {
     /** Role and company */
     title: string;
     dates: string;

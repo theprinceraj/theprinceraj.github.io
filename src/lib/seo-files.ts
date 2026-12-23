@@ -1,5 +1,5 @@
 // Bodies of the build-time text routes: /rss.xml, /llms.txt and /llms.full.txt.
-import { blogs, testimonials, siteOrigin, footerLinks, email, keywords } from "@/content/site-content";
+import { blogs, testimonials, siteOrigin, contactLinks, email, keywords } from "@/content/site-content";
 import {
     llmsSummary,
     llmsIntro,
@@ -68,7 +68,7 @@ const otherProjects = projects.filter((project) => project.kind === "project");
 const experienceLines = experience.map(({ title, dates, body }) => `- ${title} (${dates})${body ? `: ${body}` : ""}`);
 const serviceLines = services.map(({ name, body }) => `- ${name}: ${body}`);
 
-const contactLines = [`- [Email](mailto:${email})`, ...footerLinks.map((link) => `- [${link.title}](${link.href})`)];
+const contactLines = [`- [Email](mailto:${email})`, ...contactLinks.map((link) => `- [${link.title}](${link.href})`)];
 
 export function buildLlmsTxt() {
     return [

@@ -1,19 +1,5 @@
 // One entry per project; every entry appears in /llms.txt and /llms.full.txt.
-// The homepages use home-content.ts. `featured` belongs to the previous design in src/sections.
-import { StaticImageData } from "next/image";
-import gstRecoProPage from "@/assets/images/gst-reco-pro-page.webp";
-import sentinelPage from "@/assets/images/sentinel-landing-page.webp";
-import coverGeniusPage from "@/assets/images/cover-genius-screenshot.webp";
-import localSocialPostmanPage from "@/assets/images/local-social-postman-page.png";
-import markshifyLandingPage from "@/assets/images/markshify-landing-page.png";
-
-export type FeaturedCard = {
-    title: string;
-    results: string[];
-    link: string;
-    linkText: string;
-    image: StaticImageData;
-};
+// The homepages use home-content.ts.
 
 export type Project = {
     name: string;
@@ -24,7 +10,6 @@ export type Project = {
     repo?: string;
     details: string[];
     stack: string[];
-    featured?: FeaturedCard;
 };
 
 export const projects: Project[] = [
@@ -41,17 +26,6 @@ export const projects: Project[] = [
             "Over 165 users and 14,000 PDFs processed as of 23/12/2026",
         ],
         stack: ["TanStack Start", "React", "TypeScript", "Supabase", "Razorpay", "pdf.js", "Tailwind CSS"],
-        featured: {
-            title: "Tax Compliance & Reconciliation SaaS",
-            results: [
-                "Collaborated with a domain expert to build a production-ready bulk tax document processing platform.",
-                "Architected a secure admin dashboard with advanced reporting and client-side data privacy.",
-                "Built an end-to-end solution with Supabase, Razorpay, React, and TailwindCSS.",
-            ],
-            link: "https://www.youtube.com/watch?v=MR8hMd3QWLo",
-            linkText: "View Launch Video",
-            image: gstRecoProPage,
-        },
     },
     {
         name: "wakacraft",
@@ -92,17 +66,6 @@ export const projects: Project[] = [
             "Live governance log in a Next.js dashboard over Socket.IO",
         ],
         stack: ["NestJS", "MongoDB", "Redis", "Socket.IO", "Transformers.js", "Microsoft Presidio", "Next.js", "Docker"],
-        featured: {
-            title: "AI Governance Proxy",
-            results: [
-                "Built a low-latency AI governance proxy to intercept and validate all application-to-LLM API requests",
-                "Integrated Microsoft Presidio to automatically detect and redact 50+ PII and sensitive data types",
-                "Designed a live governance log providing real-time visibility into semantic intent and safety risks",
-            ],
-            link: "https://sentinel.theprinceraj.in",
-            linkText: "View Live Site",
-            image: sentinelPage,
-        },
     },
     {
         name: "Cover Genius",
@@ -117,17 +80,6 @@ export const projects: Project[] = [
             "Credit-based generation with Razorpay and PayPal payments",
         ],
         stack: ["NestJS", "React", "MongoDB", "Gemini", "Turborepo", "TypeScript"],
-        featured: {
-            title: "AI-Powered Cover Letter Assistant",
-            results: [
-                "Built an AI-driven system to generate tailored cover letters with resume PDF analysis in seconds",
-                "Implemented secure authentication with email verification and guest modes",
-                "Developed credit-based generation system with Razorpay and PayPal support",
-            ],
-            link: "https://cv.theprinceraj.in",
-            linkText: "View Live Site",
-            image: coverGeniusPage,
-        },
     },
     {
         name: "Qoody",
@@ -208,17 +160,6 @@ export const projects: Project[] = [
             "Geospatial queries for nearby content, Firebase push notifications with deep links, Cloudinary media",
         ],
         stack: ["NestJS", "MongoDB", "Mongoose", "Firebase Admin", "Cloudinary", "Swagger"],
-        featured: {
-            title: "Scalable Backend for Social Media Platform",
-            results: [
-                "Engineered a modular NestJS backend powering 30+ production-grade APIs",
-                "Built social features including authentication, feeds, profiles, and hashtags",
-                "Designed the complete database architecture with geospatial querying for location-aware content discovery",
-            ],
-            link: "/images/flowchart-local-social.png",
-            linkText: "View Flowchart",
-            image: localSocialPostmanPage,
-        },
     },
     {
         name: "Decentralised uptime monitor",
@@ -237,18 +178,5 @@ export const projects: Project[] = [
         summary: "OCR scanner that turns marksheets into structured CSV for college exam cells.",
         details: ["Extracts 20+ fields per marksheet with validation and confidence scoring"],
         stack: ["Node.js", "Express", "Tesseract.js", "Sharp", "Firebase"],
-        featured: {
-            title: "OCR-Based Marksheet Scanner",
-            results: [
-                "Automated conversion of scanned marksheets into structured CSV to eliminate manual data entry",
-                "Extracts 20+ fields (student details, roll, subject-wise marks, totals) with validation and confidence scoring",
-                "Custom and robust utility functions for data extraction",
-            ],
-            link: "https://github.com/theprinceraj/Markshify",
-            linkText: "View Code",
-            image: markshifyLandingPage,
-        },
     },
 ];
-
-export const featuredProjects = projects.flatMap((project) => (project.featured ? [{ ...project, ...project.featured }] : []));

@@ -3,7 +3,7 @@
 // Freelance clients are named only with their permission. Roles and dates come from home-content.ts.
 import { siteOrigin } from "@/content/site-content";
 
-export type LlmsWorkItem = {
+type LlmsWorkItem = {
     title: string;
     summary: string;
     details: string[];

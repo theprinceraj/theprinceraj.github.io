@@ -1,8 +1,8 @@
 "use client";
 
 import { ReactNode } from "react";
-import GithubIcon from "@/assets/icons/toolbox/github.svg";
 import { sponsorLinks } from "@/content/site-content";
+import { BrandLogo } from "./BrandLogo";
 import { PrinceFace } from "./cards";
 import { external } from "./external";
 import type { Site } from "./hours";
@@ -23,7 +23,7 @@ const ways: Way[] = [
         details: "Monthly or one-time. Best if you're outside India.",
         href: sponsorLinks.github,
         suit: "recruiter",
-        mark: <GithubIcon aria-hidden />,
+        mark: <BrandLogo name="Github" />,
     },
     {
         name: "Razorpay",
