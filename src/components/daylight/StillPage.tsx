@@ -6,7 +6,7 @@ import { CSSProperties, ReactNode } from "react";
 import windowLight from "@/assets/images/window-light.webp";
 import { projectMailto, resumeHref } from "@/content/home-content";
 import { Dock, DockItem } from "./Dock";
-import { hourOf, lightBetween, Site } from "./hours";
+import { dayHour, hourOf, lightBetween, Site } from "./hours";
 import page from "./daylight.module.css";
 import styles from "./stillPage.module.css";
 
@@ -30,23 +30,28 @@ const menus: Record<Site, DockItem[]> = {
     ],
 };
 
-const lightAt = (screen: number) => lightBetween(hourOf("recruiter", screen), hourOf("recruiter", screen), 0, false);
-const lights = { morning: lightAt(1), afternoon: lightAt(4) };
+// Where the window's light falls. Recruiters see it by moonlight.
+const HOURS = { morning: 1, afternoon: 4 };
 
-type Props = { site: Site; time?: keyof typeof lights; children: ReactNode };
+type Props = { site: Site; time?: keyof typeof HOURS; children: ReactNode };
 
 /** The homepage's wall and menu in light that doesn't move, for the pages around it. */
-export const StillPage = ({ site, time = "morning", children }: Props) => (
-    <div
-        className={`${afacad.variable} ${page.page} ${site === "freelance" ? page.hearts : ""} ${styles.still}`}
-        data-time={time}
-        style={
-            { ...lights[time].css, "--sun": lights[time].sun, "--window": `url(${windowLight.src})` } as CSSProperties
-        }>
-        <div className={page.room}>
-            <div className={styles.window} />
+export const StillPage = ({ site, time = "morning", children }: Props) => {
+    const hour = site === "recruiter" ? hourOf(site, HOURS[time]) : dayHour(HOURS[time]);
+    const light = lightBetween(hour, hour, 0, false);
+    return (
+        <div
+            className={`${afacad.variable} ${page.page} ${site === "freelance" ? page.hearts : ""} ${styles.still}`}
+            data-site={site}
+            data-time={time}
+            style={
+                { ...light.css, "--sun": light.sun, "--window": `url(${windowLight.src})` } as CSSProperties
+            }>
+            <div className={page.room}>
+                <div className={styles.window} />
+            </div>
+            {children}
+            <Dock site={site} items={menus[site]} />
         </div>
-        {children}
-        <Dock site={site} items={menus[site]} />
-    </div>
-);
+    );
+};

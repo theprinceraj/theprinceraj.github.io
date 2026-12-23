@@ -5,8 +5,8 @@
 :global(body):has(.still) {
     background: #d6dbde;
 }
-:global(body):has(.still[data-time="afternoon"]) {
-    background: #e2dac8;
+:global(body):has(.still[data-site="recruiter"]) {
+    background: #161c26;
 }
 /* The light never moves here, so unlike the homepage it can be one slanted layer */
 .window {

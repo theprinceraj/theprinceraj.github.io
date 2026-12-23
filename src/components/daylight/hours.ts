@@ -16,7 +16,7 @@ type Hour = {
     lamp: number;
 };
 
-// One day, dawn to night. Each screen of the page is one hour.
+// One day, dawn to night, for clients. Each screen of the page is one hour.
 const DAY: Hour[] = [
     { wall: [206, 204, 217], sun: [255, 214, 196], glow: 0.85, ink: [34, 34, 52], window: [-6, 6, -20], shadow: [74, 6, 26, 0.2], tint: [246, 236, 240], lamp: 0 },
     { wall: [214, 219, 222], sun: [255, 243, 219], glow: 0.95, ink: [30, 36, 42], window: [2, 1, -13], shadow: [48, 20, 22, 0.24], tint: [252, 249, 243], lamp: 0 },
@@ -28,10 +28,25 @@ const DAY: Hour[] = [
     { wall: [26, 31, 54], sun: [120, 146, 210], glow: 0.16, ink: [240, 238, 246], window: [40, 4, 16], shadow: [0, 58, 34, 0.55], tint: [255, 232, 204], lamp: 0.62 },
 ];
 
-// Recruiters start at dawn, clients in the afternoon
-const START: Record<Site, number> = { recruiter: 0, freelance: 4 };
+// One night for recruiters: moonlight crosses the same wall, until the lamp comes on
+const NIGHT: Hour[] = [
+    { wall: [25, 27, 38], sun: [170, 186, 238], glow: 0.34, ink: [238, 238, 246], window: [-6, 6, -20], shadow: [74, 6, 30, 0.5], tint: [228, 230, 243], lamp: 0 },
+    { wall: [22, 28, 38], sun: [164, 190, 238], glow: 0.32, ink: [238, 240, 246], window: [2, 1, -13], shadow: [48, 20, 28, 0.52], tint: [228, 232, 243], lamp: 0 },
+    { wall: [20, 28, 37], sun: [160, 192, 236], glow: 0.3, ink: [236, 241, 246], window: [9, -3, -5], shadow: [22, 34, 26, 0.54], tint: [226, 232, 242], lamp: 0 },
+    { wall: [19, 27, 36], sun: [158, 190, 232], glow: 0.3, ink: [236, 241, 246], window: [15, -5, 3], shadow: [-8, 40, 26, 0.54], tint: [226, 232, 242], lamp: 0 },
+    { wall: [21, 26, 38], sun: [158, 180, 232], glow: 0.3, ink: [238, 239, 246], window: [22, -1, 11], shadow: [-36, 32, 28, 0.54], tint: [227, 230, 242], lamp: 0 },
+    { wall: [25, 25, 40], sun: [170, 170, 232], glow: 0.3, ink: [240, 238, 246], window: [29, 6, 19], shadow: [-84, 16, 30, 0.52], tint: [230, 228, 243], lamp: 0 },
+    { wall: [23, 22, 36], sun: [170, 160, 226], glow: 0.24, ink: [240, 238, 246], window: [36, 14, 25], shadow: [-90, 14, 32, 0.54], tint: [234, 228, 240], lamp: 0.1 },
+    { wall: [15, 16, 24], sun: [120, 146, 210], glow: 0.14, ink: [240, 238, 246], window: [40, 4, 16], shadow: [0, 58, 34, 0.6], tint: [255, 232, 204], lamp: 0.5 },
+];
 
-export const hourOf = (site: Site, screen: number) => DAY[(START[site] + screen) % DAY.length];
+// The day starts in the afternoon
+const AFTERNOON = 4;
+
+export const dayHour = (hour: number) => DAY[hour % DAY.length];
+
+export const hourOf = (site: Site, screen: number) =>
+    site === "recruiter" ? NIGHT[screen % NIGHT.length] : dayHour(AFTERNOON + screen);
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const rgb = (a: RGB, b: RGB, t: number) => `rgb(${a.map((value, n) => Math.round(mix(value, b[n], t))).join(" ")})`;

@@ -55,14 +55,15 @@
     display: grid;
     place-items: center;
     border-radius: inherit;
-    background: #23262d;
-    color: #fff;
+    background: var(--tint);
+    color: #23262d;
     font-size: 52cqw;
     font-weight: 600;
     line-height: 1;
 }
 .way[data-suit="freelance"] {
     background: #b23b34;
+    color: #fff;
 }
 .mark svg {
     display: block;
@@ -98,7 +99,7 @@
     transition: background-color 0.25s;
 }
 .ways a[data-picked] {
-    background: rgb(255 255 255 / 0.62);
+    background: color-mix(in srgb, var(--ink) 11%, transparent);
 }
 .ways b {
     display: block;

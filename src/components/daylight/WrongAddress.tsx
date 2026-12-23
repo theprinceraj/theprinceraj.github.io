@@ -46,6 +46,12 @@ export const WrongAddress = () => {
 
     return (
         <StillPage site={site}>
+            {/* Runs before the first paint, so clients don't see the recruiters' night first */}
+            <script
+                dangerouslySetInnerHTML={{
+                    __html: `if(location.hostname.startsWith("freelance."))document.documentElement.dataset.host="freelance"`,
+                }}
+            />
             <noscript>
                 <style>{`.${styles.words},nav{visibility:visible!important}.${styles.address}{display:none}`}</style>
             </noscript>

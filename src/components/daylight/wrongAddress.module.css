@@ -27,6 +27,15 @@
 :global(body):has(.words:not([data-known])) nav {
     visibility: hidden;
 }
+/* On the freelance site the prebuilt page starts out in morning light: hour 1 of the day in hours.ts */
+:global(html[data-host="freelance"] body):has(.words:not([data-known])) {
+    background: #d6dbde;
+}
+:global(html[data-host="freelance"] div):has(> .words:not([data-known])) {
+    --wall: rgb(214 219 222) !important;
+    --sun: rgb(255 243 219) !important;
+    --glow: 0.95 !important;
+}
 .address p {
     width: fit-content;
     max-width: 100%;
@@ -54,6 +63,9 @@
 .right small {
     color: #24704a;
 }
+[data-site="recruiter"] .right small {
+    color: #84d3a8;
+}
 .address .wrong {
     margin-top: 2.6svh;
     margin-left: calc(var(--size) * 1.1);
@@ -70,6 +82,9 @@
 }
 .wrong small {
     color: #a8322b;
+}
+[data-site="recruiter"] .wrong small {
+    color: #ff9b8f;
 }
 .links {
     display: flex;
@@ -93,6 +108,9 @@
     border-radius: 11px;
     background: var(--ink);
     color: #fff;
+}
+[data-site="recruiter"] .links a:first-child {
+    color: var(--wall);
 }
 .links a:first-child:hover {
     translate: 0 -3px;
