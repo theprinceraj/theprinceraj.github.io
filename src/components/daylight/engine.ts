@@ -29,6 +29,7 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
     const sections = [...root.querySelectorAll<HTMLElement>("[data-screen]")];
     const words = [...root.querySelectorAll<HTMLElement>("[data-words]")];
     const places = [...root.querySelectorAll<HTMLElement>("[data-place]")];
+    const wall = canvas.closest<HTMLElement>("[data-room]") ?? root;
     const lamp = root.querySelector<HTMLElement>("[data-lamp]");
     const hint = root.querySelector<HTMLElement>("[data-hint]");
     const last = sections.length - 1;
@@ -47,10 +48,20 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
 
     let room = { width: 0, isPhone: false };
     const measureRoom = () => {
+        // The wall fills what is really on show, so it is never shorter than 100svh unless the browser has svh wrong
+        root.style.removeProperty("--svh");
+        if (wall.offsetHeight < sections[0].offsetHeight - 1) root.style.setProperty("--svh", `${wall.offsetHeight / 100}px`);
         room = { width: canvas.offsetWidth, isPhone: window.innerWidth <= 760 };
         canvas.width = Math.ceil(canvas.offsetWidth * LIGHT_SCALE);
         canvas.height = Math.ceil(canvas.offsetHeight * LIGHT_SCALE);
     };
+
+    /** Lets words that don't fit on the screen scroll on their own */
+    const measureWords = () =>
+        words.forEach((element) => {
+            const top = room.isPhone ? element.offsetTop : 0;
+            element.toggleAttribute("data-outgrown", element.scrollHeight > sections[0].offsetHeight - top + 1);
+        });
 
     /** Slants the picture of the window across the wall. Moving a large slanted layer with CSS is several times slower. */
     const drawLight = () => {
@@ -202,8 +213,9 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
 
     // Turning a phone sideways changes the height of every screen, so go back to the one that was showing
     const resize = () => {
-        const height = sections[0].offsetHeight;
         measureRoom();
+        measureWords();
+        const height = sections[0].offsetHeight;
         if (height !== screenHeight) {
             const target = position * height;
             screenHeight = height;
@@ -230,8 +242,17 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
 
     picture.onload = drawLight;
     picture.src = lightSrc;
-    measureRoom();
-    paint();
+    // The page may have opened partway down, before the height was corrected. A link to a screen may still be scrolling there.
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    const linked = navigation?.type === "navigate" ? sections.findIndex(({ id }) => `#${id}` === location.hash) : -1;
+    position = linked >= 0 ? linked : clamp(window.scrollY / screenHeight, 0, last);
+    resize();
+    // An in-app browser can resize the page without telling the window
+    const roomObserver = new ResizeObserver(resize);
+    roomObserver.observe(wall);
+    // Picking a service, build or quote changes how tall its words are
+    const wordsObserver = new ResizeObserver(() => requestAnimationFrame(measureWords));
+    words.forEach((element) => wordsObserver.observe(element));
     window.addEventListener("scroll", paint, { passive: true });
     window.addEventListener("resize", resize);
     window.addEventListener("blur", rememberFocus);
@@ -243,6 +264,8 @@ export const startDaylight = ({ root, canvas, lightSrc, site, onScreen }: Option
         stop: () => {
             cancelAnimationFrame(frame);
             picture.onload = null;
+            roomObserver.disconnect();
+            wordsObserver.disconnect();
             window.removeEventListener("scroll", paint);
             window.removeEventListener("resize", resize);
             window.removeEventListener("blur", rememberFocus);

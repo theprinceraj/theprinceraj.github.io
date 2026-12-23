@@ -95,7 +95,7 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
                     __html: JSON.stringify({ prerender: [{ urls: [otherSite.href], eagerness: "moderate" }] }),
                 }}
             />
-            <div className={styles.room}>
+            <div className={styles.room} data-room>
                 <div className={styles.light} aria-hidden>
                     <div
                         className={`${styles.firstLight} ${firstPaint.window}`}

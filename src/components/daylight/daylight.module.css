@@ -1,10 +1,12 @@
 /* Measurements are for desktop first; phones are at the end. --wall, --sun, --ink and the other light variables come from hours.ts */
 .page {
     --suit: #23262d;
+    /* engine.ts corrects it in in-app browsers that report a taller screen than they show */
+    --svh: 1svh;
     --card-x: 27vw;
-    --card-y: 50svh;
-    --tall: min(24vw, 46svh);
-    --wide: min(41vw, 76svh);
+    --card-y: calc(50 * var(--svh));
+    --tall: min(24vw, calc(46 * var(--svh)));
+    --wide: min(41vw, calc(76 * var(--svh)));
     --shadow-scale: 1;
     --turn: 0deg;
     --lift: 0;
@@ -58,9 +60,9 @@
 .firstLight {
     position: absolute;
     left: calc((var(--window-x) - 8) * 1%);
-    top: calc(var(--window-y) * 1svh);
+    top: calc(var(--window-y) * var(--svh));
     width: 58%;
-    height: 96svh;
+    height: calc(96 * var(--svh));
     transform-origin: 0 0;
     transform: skew(var(--lean), calc(var(--lean) * -0.42));
 }
@@ -598,7 +600,7 @@
 /* The words beside it. Each screen holds one screenful of scrolling, and engine.ts moves its words in and out. */
 .screen {
     position: relative;
-    height: 100svh;
+    height: calc(100 * var(--svh));
     pointer-events: none;
 }
 .screen:last-child {
@@ -608,16 +610,19 @@
     position: fixed;
     left: 55vw;
     right: 5vw;
-    top: 50svh;
-    /* Scrolls on its own if it ever outgrows the screen. The padding leaves room for focus rings. */
-    max-height: 100svh;
-    overflow-y: auto;
+    top: calc(50 * var(--svh));
+    /* The padding leaves room for focus rings */
     margin: 0 -8px;
     padding: 8px;
     transform: translateY(-50%);
     /* 1 while they are in place, less as they move away */
     opacity: var(--here, 0);
     transition: opacity 0.15s;
+}
+/* Scrolls on its own once it outgrows the screen. Only then, because X's browser cuts scrolling boxes short. */
+.words[data-outgrown] {
+    max-height: calc(100 * var(--svh));
+    overflow-y: auto;
 }
 .words[data-on] {
     pointer-events: auto;
@@ -761,15 +766,15 @@
 
 /* Six jobs are a lot for one screen, so their size follows the window */
 .items:has(.job) {
-    --logo: clamp(30px, 5svh, 46px);
-    margin-top: clamp(8px, 2.4svh, 24px);
-    gap: clamp(6px, 1.7svh, 16px);
+    --logo: clamp(30px, calc(5 * var(--svh)), 46px);
+    margin-top: clamp(8px, calc(2.4 * var(--svh)), 24px);
+    gap: clamp(6px, calc(1.7 * var(--svh)), 16px);
 }
 .items .job b {
-    font-size: clamp(15px, min(2.7svh, 1.9vw), 23px);
+    font-size: clamp(15px, min(calc(2.7 * var(--svh)), 1.9vw), 23px);
 }
 .items .job span {
-    font-size: clamp(13px, min(2.3svh, 1.5vw), 19px);
+    font-size: clamp(13px, min(calc(2.3 * var(--svh)), 1.5vw), 19px);
     line-height: 1.24;
 }
 .job {
@@ -899,7 +904,7 @@
 }
 .services button {
     font-weight: 500;
-    font-size: clamp(36px, min(4.7vw, 9svh), 88px);
+    font-size: clamp(36px, min(4.7vw, calc(9 * var(--svh))), 88px);
     line-height: 1.04;
     letter-spacing: -0.038em;
     text-align: left;
@@ -1149,9 +1154,9 @@
 @media (max-width: 760px) {
     .page {
         --card-x: 50vw;
-        --card-y: 29svh;
-        --tall: min(48vw, 29svh);
-        --wide: min(86vw, 62svh);
+        --card-y: calc(29 * var(--svh));
+        --tall: min(48vw, calc(29 * var(--svh)));
+        --wide: min(86vw, calc(62 * var(--svh)));
         --shadow-scale: 0.6;
         font-size: 16.5px;
         line-height: 1.32;
@@ -1162,13 +1167,15 @@
         border-radius: 11px;
     }
     .words {
-        --top: 54svh;
+        --top: calc(54 * var(--svh));
         left: 18px;
         right: 18px;
         top: var(--top);
-        max-height: calc(100svh - var(--top));
         margin: -8px;
         transform: none;
+    }
+    .words[data-outgrown] {
+        max-height: calc(100 * var(--svh) - var(--top));
     }
     .title {
         font-size: 44px;
@@ -1179,7 +1186,7 @@
     .firstLight {
         left: calc((var(--window-x) * 1.1 - 26) * 1%);
         width: 120%;
-        height: 66svh;
+        height: calc(66 * var(--svh));
     }
     .hint {
         --arrow: 0.68;
@@ -1199,11 +1206,11 @@
         padding-right: 62px;
     }
     .page:not([data-leaving]):has(.facts) .place:last-child {
-        --tall: 21svh;
-        top: calc(20svh - var(--card-y));
+        --tall: calc(21 * var(--svh));
+        top: calc(calc(20 * var(--svh)) - var(--card-y));
     }
     .words:has(.facts) {
-        --top: 38svh;
+        --top: calc(38 * var(--svh));
     }
     .facts {
         margin-top: 10px;
@@ -1232,7 +1239,7 @@
         right: 18px;
     }
     .list {
-        --top: 37svh;
+        --top: calc(37 * var(--svh));
     }
     .items {
         margin-top: 10px;
@@ -1250,15 +1257,15 @@
         padding-right: 62px;
     }
     .place:has(.pips) {
-        --tall: 17svh;
-        top: calc(18svh - var(--card-y));
+        --tall: calc(17 * var(--svh));
+        top: calc(calc(18 * var(--svh)) - var(--card-y));
     }
     .place:has(.build) {
-        --tall: 24svh;
-        top: calc(23svh - var(--card-y));
+        --tall: calc(24 * var(--svh));
+        top: calc(calc(23 * var(--svh)) - var(--card-y));
     }
     .words:has(.builds) {
-        --top: 43svh;
+        --top: calc(43 * var(--svh));
     }
     .builds {
         --tile: 52px;
@@ -1278,11 +1285,11 @@
         font-size: 20px;
     }
     .place:has(.person, .drawing) {
-        --tall: 27svh;
-        top: calc(23svh - var(--card-y));
+        --tall: calc(27 * var(--svh));
+        top: calc(calc(23 * var(--svh)) - var(--card-y));
     }
     .words:has(.voices, .services) {
-        --top: 47svh;
+        --top: calc(47 * var(--svh));
     }
     .services h2 {
         font-size: 17px;
@@ -1291,11 +1298,11 @@
         margin: 4px 0 10px;
     }
     .services button {
-        font-size: min(37px, 5.2svh);
+        font-size: min(37px, calc(5.2 * var(--svh)));
     }
     .services p {
         padding-right: 58px;
-        font-size: min(19px, 2.8svh);
+        font-size: min(19px, calc(2.8 * var(--svh)));
         line-height: 1.2;
     }
     .voices {
@@ -1306,7 +1313,7 @@
     }
     .voices blockquote {
         margin-top: 6px;
-        font-size: min(29px, 4svh);
+        font-size: min(29px, calc(4 * var(--svh)));
     }
     .voices ul {
         margin: 22px 0 6px 6px;
@@ -1357,23 +1364,23 @@
 /* Phones with the browser's own bars showing: less card, more room for words */
 @media (max-width: 760px) and (max-height: 810px) {
     .page {
-        --card-y: 25svh;
+        --card-y: calc(25 * var(--svh));
     }
     .words {
-        --top: 48svh;
+        --top: calc(48 * var(--svh));
     }
     /* Room for the hint under the card */
     .hero {
-        --top: 52.5svh;
+        --top: calc(52.5 * var(--svh));
     }
     .work {
-        --top: 44svh;
+        --top: calc(44 * var(--svh));
     }
     .list {
-        --top: 35svh;
+        --top: calc(35 * var(--svh));
     }
     .list:has(.job) {
-        --top: 31svh;
+        --top: calc(31 * var(--svh));
     }
     .items:has(.job) {
         gap: 6px;
@@ -1382,11 +1389,11 @@
         padding-right: 62px;
     }
     .page:not([data-leaving]):has(.facts) .place:last-child {
-        --tall: 17svh;
-        top: calc(17svh - var(--card-y));
+        --tall: calc(17 * var(--svh));
+        top: calc(calc(17 * var(--svh)) - var(--card-y));
     }
     .words:has(.facts) {
-        --top: 32svh;
+        --top: calc(32 * var(--svh));
     }
 }
 
