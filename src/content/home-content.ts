@@ -27,7 +27,7 @@ export const freelanceOrigin = "https://freelance.theprinceraj.in";
 export const recruiterHref = isDev ? "http://localhost:4000" : siteOrigin;
 export const freelanceHref = isDev ? "http://freelance.localhost:4000" : freelanceOrigin;
 
-export const resumeHref = "/resume_backend.pdf";
+export const resumeHref = "/resume.pdf";
 export const projectMailto = `mailto:${email}?subject=${encodeURIComponent("Project enquiry")}`;
 export const securityArticleHref =
     "https://medium.com/@theprinceraj/discovering-a-security-flaw-in-a-government-portal-used-by-3-lakh-students-ad3bf67a0513";
