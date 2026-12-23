@@ -234,8 +234,13 @@
     stroke-linejoin: round;
 }
 .hint path {
-    stroke-dasharray: 1;
-    animation: hintDraw 1s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    stroke-dasharray: 1 2;
+    animation: hintDraw 0.7s 0.6s cubic-bezier(0.5, 0, 0.4, 1) backwards;
+}
+/* The arrowhead waits for the line to reach the card */
+.hint path + path {
+    animation-duration: 0.25s;
+    animation-delay: 1.27s;
 }
 @keyframes hintIn {
     from {
@@ -244,7 +249,8 @@
 }
 @keyframes hintDraw {
     from {
-        stroke-dashoffset: 1;
+        /* A little over 1, so the round line ends don't show as dots beforehand */
+        stroke-dashoffset: 1.1;
     }
 }
 /* Phones show a smaller card on the last screen, so it grows to the size the other site opens with */

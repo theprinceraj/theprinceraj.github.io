@@ -119,7 +119,8 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
                         <a href={otherSite.href} data-turns-site tabIndex={-1} aria-hidden>
                             {otherSite.hint}
                             <svg viewBox="0 0 56 90">
-                                <path pathLength="1" d="M20 86C62 78 62 20 4 14M14 5 3 14l11 9" />
+                                <path pathLength="1" d="M20 86C62 78 62 20 4 14" />
+                                <path pathLength="1" d="M14 5 3 14l11 9" />
                             </svg>
                         </a>
                     </div>
