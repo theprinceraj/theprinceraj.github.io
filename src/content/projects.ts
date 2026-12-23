@@ -38,7 +38,7 @@ export const projects: Project[] = [
             "Converts GSTR-1, GSTR-3B and TDS challan (ITNS 281) summary PDFs into structured .xlsx workbooks",
             "All PDF parsing, data extraction and Excel generation run client-side in Web Workers, so no taxpayer file is uploaded",
             "Credit-based pricing with free monthly credits and one-time credit packs paid through Razorpay",
-            "Over 165 users and 10,000 PDFs processed as of 23/12/2026",
+            "Over 165 users and 14,000 PDFs processed as of 23/12/2026",
         ],
         stack: ["TanStack Start", "React", "TypeScript", "Supabase", "Razorpay", "pdf.js", "Tailwind CSS"],
         featured: {

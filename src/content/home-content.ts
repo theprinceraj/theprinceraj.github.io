@@ -47,7 +47,7 @@ export const recruiterProjects: HomeProject[] = [
     {
         name: "GST Reco Pro",
         line: "Turns piles of tax PDFs into Excel. Nothing gets uploaded.",
-        body: "Accountants can't send client tax data to a stranger's server, so all the parsing runs in their own browser, inside Web Workers. Over 165 users and 10,000 PDFs so far, with credits sold through Razorpay.",
+        body: "Accountants can't send client tax data to a stranger's server, so all the parsing runs in their own browser, inside Web Workers. Over 165 users and 14,000 PDFs so far, with credits sold through Razorpay.",
         stack: "TanStack Start, React, TypeScript, Supabase, Razorpay, pdf.js",
         image: gstRecoProImage,
         links: [
@@ -163,7 +163,7 @@ export const experience: Job[] = [
     {
         title: "Co-founder, GST Reco Pro",
         dates: "Jul 2026 to now",
-        body: "Data extraction and privacy. 165+ users and over 10,000 PDFs processed so far.",
+        body: "Data extraction and privacy. 165+ users and over 14,000 PDFs processed so far.",
         logo: gstRecoProLogo,
     },
     {
@@ -215,7 +215,7 @@ export const clientProjects: HomeProject[] = [
     {
         name: "GST Reco Pro",
         line: "Turns tax PDFs into Excel for Indian accountants.",
-        body: "With accounts, payments and an admin dashboard. Live, with 165+ users and over 10,000 PDFs processed.",
+        body: "With accounts, payments and an admin dashboard. Live, with 165+ users and over 14,000 PDFs processed.",
         image: gstRecoProImage,
         links: [{ label: "gstrecopro.in", href: "https://gstrecopro.in" }],
     },
