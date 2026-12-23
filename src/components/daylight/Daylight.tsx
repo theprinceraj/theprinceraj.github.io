@@ -30,6 +30,10 @@ type Props = {
     otherSite: { href: string; label: string; hint: string };
 };
 
+/** A pointing hand with its fingertip at 8, 2 in a 24 by 24 box */
+const hand =
+    "M22 14a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L6 14V4a2 2 0 0 1 4 0v5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0Z";
+
 /** A card on a wall while one day passes. Every screen of scrolling is an hour, and turns the card to the next thing. */
 export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
     const [current, setCurrent] = useState(0);
@@ -123,6 +127,13 @@ export const Daylight = ({ site, screens, menu, otherSite }: Props) => {
                                 <path pathLength="1" d="M14 5 3 14l11 9" />
                             </svg>
                         </a>
+                        <div className={styles.tap} data-site={site} aria-hidden>
+                            <span className={styles.tapRing} />
+                            <svg viewBox="0 0 24 24">
+                                <path d={hand} />
+                                <path d={`${hand}M10 9v2M14 10v1M18 11v1`} />
+                            </svg>
+                        </div>
                     </div>
                     {screens.map(({ id, kind, card, isWide }, index) => (
                         <div
