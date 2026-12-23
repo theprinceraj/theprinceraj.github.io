@@ -1,0 +1,204 @@
+/* Small line drawings of the idea in each post.
+   All parts share one 6s clock and end the loop where they began, so repeats don't jump. Without its animation,
+   each part rests in the finished picture. */
+.sheet {
+    --accent: #cf7f1f;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sheet * {
+    animation: 6s infinite ease-in-out;
+}
+.sheet text {
+    fill: currentColor;
+    stroke: none;
+    font-size: 14px;
+    font-weight: 500;
+    text-anchor: middle;
+}
+.sheet .name {
+    font-size: 20px;
+}
+.sheet .small {
+    font-size: 11px;
+}
+.sheet .onFill {
+    fill: #fff;
+}
+.accent,
+.ink,
+.soft,
+.white {
+    stroke: none;
+}
+.accent {
+    fill: var(--accent);
+}
+.ink {
+    fill: currentColor;
+}
+.soft {
+    fill: #23262d14;
+}
+.white,
+.outlined {
+    fill: #fff;
+}
+.warm {
+    fill: #f1e8d9;
+}
+.faint {
+    opacity: 0.18;
+}
+.lane {
+    opacity: 0.22;
+    stroke-dasharray: 1 7;
+}
+
+.requestA {
+    transform: translateX(160px);
+    animation-name: request-a;
+}
+.requestB {
+    transform: translateX(160px);
+    animation-name: request-b;
+}
+@keyframes request-a {
+    0% { transform: none; opacity: 0; }
+    3% { transform: none; opacity: 1; }
+    30%, 38% { transform: translateX(66px); }
+    62%, 90% { transform: translateX(160px); opacity: 1; }
+    97%, 100% { transform: translateX(160px); opacity: 0; }
+}
+@keyframes request-b {
+    0% { transform: none; opacity: 0; }
+    3%, 12% { transform: none; opacity: 1; }
+    26%, 44% { transform: translateX(38px); }
+    74%, 90% { transform: translateX(160px); opacity: 1; }
+    97%, 100% { transform: translateX(160px); opacity: 0; }
+}
+
+.details {
+    opacity: 0;
+    animation-name: details;
+}
+.hiddenDetails {
+    stroke-width: 4;
+    stroke-dasharray: 0.1 9;
+    animation-name: hidden-details;
+}
+.shackle {
+    stroke: var(--accent);
+    stroke-width: 4;
+    animation-name: shackle;
+}
+@keyframes details {
+    0%, 34%, 100% { opacity: 1; }
+    46%, 90% { opacity: 0; }
+}
+@keyframes hidden-details {
+    0%, 34%, 100% { opacity: 0; }
+    46%, 90% { opacity: 1; }
+}
+@keyframes shackle {
+    0%, 26%, 100% { transform: translateY(-9px); }
+    38%, 90% { transform: none; }
+}
+
+.shortToken,
+.longToken {
+    stroke-width: 5;
+}
+.shortToken {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+    animation-name: run-out;
+}
+.renew {
+    stroke: var(--accent);
+    animation-name: renew;
+}
+@keyframes run-out {
+    0%, 50%, 100% { stroke-dashoffset: 0; }
+    42%, 92% { stroke-dashoffset: 88; }
+}
+@keyframes renew {
+    0%, 40%, 51%, 90% { transform: none; opacity: 0; }
+    43%, 93% { transform: none; opacity: 1; }
+    50%, 100% { transform: translateX(-10px); opacity: 0; }
+}
+
+.step {
+    stroke: var(--accent);
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+}
+.step1 {
+    animation-name: step-1;
+}
+.step2 {
+    animation-name: step-2;
+}
+.tick {
+    stroke: var(--accent);
+}
+.tick1 {
+    animation-name: tick-1;
+}
+.tick2 {
+    animation-name: tick-2;
+}
+.tick3 {
+    animation-name: tick-3;
+}
+@keyframes step-1 {
+    0%, 14% { transform: scaleX(0); opacity: 1; }
+    36%, 92% { transform: none; opacity: 1; }
+    100% { transform: none; opacity: 0; }
+}
+@keyframes step-2 {
+    0%, 42% { transform: scaleX(0); opacity: 1; }
+    64%, 92% { transform: none; opacity: 1; }
+    100% { transform: none; opacity: 0; }
+}
+@keyframes tick-1 {
+    0%, 8%, 100% { opacity: 0; }
+    14%, 92% { opacity: 1; }
+}
+@keyframes tick-2 {
+    0%, 36%, 100% { opacity: 0; }
+    42%, 92% { opacity: 1; }
+}
+@keyframes tick-3 {
+    0%, 64%, 100% { opacity: 0; }
+    70%, 92% { opacity: 1; }
+}
+
+.hash {
+    stroke: var(--accent);
+    stroke-dasharray: 100;
+    animation-name: hash;
+}
+.bit {
+    animation-name: bit;
+}
+@keyframes hash {
+    0%, 8% { stroke-dashoffset: 100; opacity: 1; }
+    30%, 90% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes bit {
+    0%, 28%, 100% { opacity: 0; }
+    36%, 90% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet * {
+        animation: none;
+    }
+}

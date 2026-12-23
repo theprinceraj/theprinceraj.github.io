@@ -1,11 +1,26 @@
 // JSON-LD rendered in the root layout. Built from site content so URLs and profiles live in one place.
+import type { Metadata } from "next";
 import { email, mediumProfile, siteOrigin, socialProfiles } from "@/content/site-content";
 import { projects } from "@/content/projects";
 
 const personId = `${siteOrigin}#person`;
 const gstRecoPro = projects.find((project) => project.name === "GST Reco Pro");
 
-export const shareImagePath = "/images/hero-screenshot.png";
+export const shareImagePath = "/images/share-recruiter.png";
+export const freelanceShareImagePath = "/images/share-freelance.png";
+
+// A page that sets openGraph replaces the layout's whole object, so every field is repeated here.
+export const pageMetadata = (name: string, description: string, path: string): Metadata => {
+    const title = `${name} | Prince Raj`;
+    const image = { url: shareImagePath, width: 1200, height: 630, alt: "Prince Raj | Full Stack Developer" };
+    return {
+        title: name,
+        description,
+        alternates: { canonical: path },
+        openGraph: { title, description, url: path, siteName: "Prince Raj", images: [image], locale: "en_US", type: "website" },
+        twitter: { card: "summary_large_image", title, description, images: [image] },
+    };
+};
 
 export const personLd = {
     "@context": "https://schema.org",

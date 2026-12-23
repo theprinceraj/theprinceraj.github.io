@@ -9,14 +9,17 @@ import { personLd, shareImagePath, websiteLd } from "@/content/structured-data";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const calistoga = Calistoga({ subsets: ["latin"], variable: "--font-serif", weight: ["400"] });
 
+const tabTitle = "Prince Raj | Software Engineer";
+const shareTitle = "Prince Raj | Full Stack Developer";
+
 export const metadata: Metadata = {
-    title: { default: "Prince Raj", template: "%s | Prince Raj" },
+    title: { default: tabTitle, template: "%s | Prince Raj" },
     description:
         "Prince Raj — full-stack developer building SaaS products, backend systems, and AI infrastructure. Creator of GST Reco Pro (tax compliance SaaS) and Project Sentinel (AI governance proxy). Writes about authentication, payments, and data structures.",
     metadataBase: new URL(siteOrigin),
     alternates: { canonical: "/" },
     openGraph: {
-        title: "Prince Raj",
+        title: shareTitle,
         description:
             "Prince Raj — full-stack developer building SaaS products, backend systems, and AI infrastructure. Creator of GST Reco Pro (tax compliance SaaS) and Project Sentinel (AI governance proxy).",
         url: siteOrigin,
@@ -26,7 +29,7 @@ export const metadata: Metadata = {
                 url: shareImagePath,
                 width: 1200,
                 height: 630,
-                alt: "Prince Raj — Software Engineer",
+                alt: shareTitle,
             },
         ],
         locale: "en_US",
@@ -34,7 +37,7 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Prince Raj",
+        title: shareTitle,
         description:
             "Prince Raj — full-stack developer building SaaS products, backend systems, and AI infrastructure. Creator of GST Reco Pro and Project Sentinel.",
         images: [shareImagePath],

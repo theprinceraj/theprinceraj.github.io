@@ -1,0 +1,1555 @@
+/* Measurements are for desktop first; phones are at the end. --wall, --sun, --ink and the other light variables come from hours.ts */
+.page {
+    --suit: #23262d;
+    --card-x: 27vw;
+    --card-y: 50svh;
+    --tall: min(24vw, 46svh);
+    --wide: min(41vw, 76svh);
+    --shadow-scale: 1;
+    --turn: 0deg;
+    --lift: 0;
+    --squash: 1;
+    font: 400 20px/1.38 var(--font-afacad), sans-serif;
+    color: var(--ink);
+    background: var(--wall);
+}
+.hearts {
+    --suit: #b23b34;
+}
+:global(html):has(.page) {
+    scroll-behavior: smooth;
+}
+.page :focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+.suit {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    fill: currentColor;
+}
+
+/* The wall and the light on it */
+.room {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--wall);
+}
+.light {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100lvh;
+    opacity: 0;
+}
+.light[data-lit] {
+    opacity: var(--glow);
+    animation: sunrise 0.7s backwards;
+}
+@keyframes sunrise {
+    from {
+        opacity: 0;
+    }
+}
+.lamp {
+    position: absolute;
+    left: var(--card-x);
+    top: var(--card-y);
+    width: 120vmax;
+    height: 120vmax;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, #ffcf8fcc, #ffb76655 32%, #ffb76600 70%);
+    opacity: var(--lamp);
+}
+
+/* The card */
+.stand {
+    position: absolute;
+    left: var(--card-x);
+    top: var(--card-y);
+    width: 0;
+    height: 0;
+    perspective: 1800px;
+}
+.side,
+.shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -50%;
+    width: var(--tall);
+    aspect-ratio: 5 / 7;
+    border-radius: 14px;
+}
+.side[data-side="wide"],
+.page[data-wide] .shadow {
+    width: var(--wide);
+    aspect-ratio: 1.55;
+}
+.shadow {
+    opacity: var(--shade);
+    transform: translate(
+            calc(var(--shadow-x) * var(--shadow-scale) * (1 + var(--lift) * 0.7) * 1px),
+            calc(var(--shadow-y) * var(--shadow-scale) * (1 + var(--lift) * 0.7) * 1px)
+        )
+        scaleX(var(--squash));
+    will-change: transform;
+}
+.shadow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: #100e1e;
+    filter: blur(calc(var(--shadow-blur) * var(--shadow-scale) * 1px));
+}
+.side {
+    display: none;
+    background: #fff;
+    color: var(--suit);
+    transform: translateZ(calc(var(--lift) * 60px)) rotateY(var(--turn));
+}
+.side[data-on] {
+    display: block;
+}
+/* Paper takes on the colour of the light */
+.side[data-side="wide"]::after,
+.pips::after,
+.number::after,
+.buildSide::after,
+.face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--tint);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+.shot {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+    border-radius: inherit;
+}
+.side:has(.prince, .build, .envelope) {
+    background: none;
+}
+.prince {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    perspective: 1100px;
+    container-type: inline-size;
+}
+.face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 14px;
+    background: #fff;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.upsideDown {
+    rotate: 180deg;
+    transform: rotateX(calc(var(--tilt-x, 0deg) * -1)) rotateY(calc(var(--tilt-y, 0deg) * -1));
+}
+/* Phones show a smaller card on the last screen, so it grows to the size the other site opens with */
+.page[data-leaving] .side:last-child {
+    transition:
+        width 0.6s cubic-bezier(0.6, 0, 0.2, 1),
+        top 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.page[data-leaving] .prince {
+    rotate: 180deg;
+    transition: rotate 0.6s cubic-bezier(0.6, 0, 0.2, 1);
+}
+.half {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 100% 45.8%, 0 53.8%);
+}
+.half img {
+    position: absolute;
+    left: 19%;
+    top: 6.5%;
+    width: 64%;
+}
+.spadeHalf {
+    color: #23262d;
+}
+.heartHalf {
+    rotate: 180deg;
+    color: #b23b34;
+}
+.heartHalf img {
+    left: 21%;
+    top: 3.5%;
+}
+.index {
+    position: absolute;
+    left: 5%;
+    top: 3%;
+    display: grid;
+    justify-items: center;
+    font-weight: 600;
+    font-size: 18cqw;
+    line-height: 0.9;
+}
+.index .suit {
+    width: 0.66em;
+    height: 0.66em;
+}
+.pips,
+.number {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    container-type: inline-size;
+}
+.pips .index {
+    left: 6%;
+    top: 4%;
+}
+.pips .corner {
+    left: auto;
+    top: auto;
+    right: 6%;
+    bottom: 4%;
+    rotate: 180deg;
+}
+.pips i {
+    position: absolute;
+    translate: -50% -50%;
+}
+.pips i .suit {
+    display: block;
+    width: 23cqw;
+    height: 23cqw;
+}
+.number {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+}
+.number b {
+    font-size: 74cqw;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+}
+.number[data-long] b {
+    font-size: 36cqw;
+}
+.number span {
+    margin-top: 7cqw;
+    max-width: 9em;
+    font-size: 11cqw;
+    line-height: 1.05;
+    font-weight: 700;
+}
+
+/* Smaller builds: the card turns over inside its screen */
+.build {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    perspective: 1500px;
+}
+.buildTurn {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.buildSide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    backface-visibility: hidden;
+    container-type: inline-size;
+    font-weight: 500;
+    font-size: 7.6cqw;
+    line-height: 1;
+}
+.buildSide + .buildSide {
+    transform: rotateY(180deg);
+}
+.buildSide img {
+    width: 80cqw;
+    height: 80cqw;
+    object-fit: contain;
+}
+.buildSide b,
+.buildSide span {
+    position: absolute;
+    bottom: 5cqw;
+    font-weight: inherit;
+    font-size: 7.6cqw;
+}
+.buildSide b {
+    left: 7cqw;
+}
+.buildSide span {
+    right: 7cqw;
+    opacity: 0.75;
+}
+
+/* What I do: the same turning card, with a drawing on it */
+.drawing {
+    background: #fff;
+    color: #23262d;
+}
+.drawing > svg:not(.suit) {
+    width: 78cqw;
+    height: 97.5cqw;
+}
+.drawing .suit {
+    position: absolute;
+    left: 6cqw;
+    top: 6cqw;
+    width: 9cqw;
+    height: 9cqw;
+    color: var(--suit);
+}
+.drawing .suit ~ .suit {
+    left: auto;
+    top: auto;
+    right: 6cqw;
+    bottom: 6cqw;
+    rotate: 180deg;
+}
+
+/* What people say: the same turning card, with a photo on it */
+.person {
+    background: #fff;
+    color: #23262d;
+}
+.person img {
+    position: absolute;
+    left: 7cqw;
+    top: 7cqw;
+    width: 86cqw;
+    height: 86cqw;
+    border-radius: 7px;
+    object-fit: cover;
+}
+.person a {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.person b,
+.person span {
+    left: 7cqw;
+    right: 7cqw;
+    bottom: auto;
+}
+.person b {
+    top: 100cqw;
+    font-size: 12.5cqw;
+    letter-spacing: -0.03em;
+}
+.person span {
+    top: 114cqw;
+    font-size: 6.6cqw;
+    line-height: 1.15;
+    opacity: 0.8;
+}
+.person b .externalIcon {
+    width: 0.5em;
+    height: 0.5em;
+    vertical-align: 0.06em;
+}
+.person .suit {
+    pointer-events: none;
+    position: absolute;
+    right: 7cqw;
+    bottom: 7cqw;
+    width: 10cqw;
+    height: 10cqw;
+    color: var(--suit);
+}
+
+/* The envelope on the last freelance screen */
+.side:has(.envelope)::after {
+    display: none;
+}
+.envelope {
+    position: absolute;
+    inset: 0;
+    perspective: 1800px;
+    container-type: inline-size;
+}
+.page .envelope:focus {
+    outline: none;
+}
+.envelopeTurn {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(0deg) rotate(-1.5deg);
+    transform-style: preserve-3d;
+}
+.envelopeFront,
+.slip {
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--tint);
+    color: #23262d;
+    backface-visibility: hidden;
+}
+.from {
+    position: absolute;
+    left: 5cqw;
+    top: 5cqw;
+    font-size: 4cqw;
+    line-height: 1.25;
+    opacity: 0.7;
+}
+.postmark {
+    position: absolute;
+    right: 17cqw;
+    top: 9cqw;
+    width: 20cqw;
+    height: 20cqw;
+    fill: none;
+    stroke: #23262d80;
+    stroke-width: 1.3;
+    rotate: -14deg;
+}
+.stamp {
+    position: absolute;
+    right: 5cqw;
+    top: 5cqw;
+    width: 16cqw;
+    height: 21cqw;
+    padding: 1.2cqw;
+    background: #fff;
+    outline: 0.8cqw dotted var(--wall);
+    outline-offset: -0.4cqw;
+    box-shadow: 0 1px 5px #0003;
+}
+.stamp > span {
+    position: relative;
+    display: block;
+    height: 100%;
+    container-type: inline-size;
+}
+.stamp .face {
+    border-radius: 1px;
+}
+.address {
+    position: absolute;
+    left: 31cqw;
+    top: 50cqw;
+    translate: 0 -50%;
+    font-weight: 500;
+    font-size: 5cqw;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+}
+.address b {
+    display: block;
+    font-weight: 500;
+    font-size: 1.5em;
+}
+.slip,
+.withSlip {
+    display: none;
+}
+
+/* The words beside it. Each screen holds one screenful of scrolling while its words stay put. */
+.screen {
+    position: relative;
+    height: 100svh;
+    pointer-events: none;
+}
+.screen:last-child {
+    height: 100lvh;
+}
+.words {
+    position: fixed;
+    left: 55vw;
+    right: 5vw;
+    top: 50svh;
+    /* Scrolls on its own if it ever outgrows the screen. The padding leaves room for focus rings. */
+    max-height: 100svh;
+    overflow-y: auto;
+    margin: 0 -8px;
+    padding: 8px;
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.22s;
+}
+.words[data-on] {
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity 0.5s 0.05s;
+}
+.page[data-leaving] .words,
+.page[data-leaving] .dock {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.page:has([data-open]) .words[data-on] {
+    opacity: 0.22;
+}
+.words a {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+.words .title a,
+.words a:has(.externalIcon) {
+    text-decoration: none;
+}
+.title {
+    font-weight: 500;
+    font-size: clamp(44px, 5.4vw, 100px);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+.hero .title {
+    font-size: 8.6vw;
+    line-height: 0.86;
+}
+.end .title {
+    font-size: 6.6vw;
+    line-height: 0.88;
+}
+.end:has(.facts) .title {
+    font-size: clamp(44px, 5vw, 92px);
+}
+.statement .title {
+    font-size: clamp(36px, 4.2vw, 78px);
+    line-height: 0.98;
+}
+.lead {
+    margin-top: 22px;
+    max-width: 24em;
+    font-size: clamp(24px, 2.1vw, 36px);
+    line-height: 1.17;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+}
+.note {
+    margin-top: 12px;
+    max-width: 34em;
+}
+.externalIcon {
+    display: inline;
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.35em;
+    vertical-align: -0.08em;
+}
+.links {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    font-weight: 500;
+}
+.contactLinks {
+    align-items: center;
+}
+.contactLinks a {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 0;
+}
+.words .contactLinks a {
+    text-decoration: none;
+}
+.brand {
+    width: 0.95em;
+    height: 0.95em;
+    fill: currentColor;
+}
+.swapIcon {
+    width: 0.85em;
+    height: 0.85em;
+    margin-left: 0.4em;
+    transition: rotate 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.contactLinks a:is(:hover, :focus-visible) .swapIcon {
+    rotate: 90deg;
+}
+.buttons {
+    margin-top: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-weight: 500;
+}
+.words .buttons :is(a, button) {
+    padding: 0.52em 1.1em 0.56em;
+    border-radius: 9px;
+    text-decoration: none;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.words .buttons .solid {
+    background: var(--ink);
+    color: var(--wall);
+}
+.items {
+    margin-top: 24px;
+    display: grid;
+    gap: 16px;
+    max-width: 36em;
+}
+/* Long lists stay clear of the menu card */
+.list,
+.end {
+    right: max(5vw, 124px);
+}
+.items b {
+    display: block;
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.1;
+}
+.items span {
+    display: block;
+    line-height: 1.3;
+}
+
+/* Six jobs are a lot for one screen, so their size follows the window */
+.items:has(.job) {
+    --logo: clamp(30px, 5svh, 46px);
+    margin-top: clamp(8px, 2.4svh, 24px);
+    gap: clamp(6px, 1.7svh, 16px);
+}
+.items .job b {
+    font-size: clamp(15px, min(2.7svh, 1.9vw), 23px);
+}
+.items .job span {
+    font-size: clamp(13px, min(2.3svh, 1.5vw), 19px);
+    line-height: 1.24;
+}
+.job {
+    display: grid;
+    grid-template-columns: var(--logo) 1fr;
+    gap: 14px;
+}
+.logo {
+    display: grid;
+    place-items: center;
+    height: var(--logo);
+    margin-top: 2px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--tint);
+    color: var(--suit);
+}
+.logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.logo .suit {
+    width: 48%;
+    height: 48%;
+}
+.role {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 16px;
+}
+
+/* Smaller builds: one at a time, picked by logo */
+.builds {
+    --tile: 58px;
+}
+.builds h2 {
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+}
+.builds ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 12px;
+    margin: 18px 0 34px;
+}
+.builds button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: var(--tile);
+    border-radius: 23%;
+    transition: translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.builds button img {
+    width: 88%;
+    height: 88%;
+    object-fit: contain;
+}
+.builds button[aria-pressed="true"] {
+    translate: 0 -6px;
+}
+.builds button::after {
+    content: "";
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    bottom: -10px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+.builds button[aria-pressed="true"]::after {
+    opacity: 1;
+}
+/* All five share one spot, so it is always as tall as the longest and nothing moves */
+.captions {
+    display: grid;
+}
+.captions > * {
+    grid-area: 1 / 1;
+    justify-self: start;
+    align-self: start;
+    visibility: hidden;
+    opacity: 0;
+}
+.captions > [data-picked] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.3s 0.12s;
+}
+.builds h3 {
+    font-weight: 500;
+    font-size: clamp(44px, 5.4vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+}
+.builds h3 .externalIcon {
+    width: 0.38em;
+    height: 0.38em;
+    margin-left: 0.2em;
+    vertical-align: 0.12em;
+}
+.builds p {
+    margin-top: 16px;
+    max-width: 24em;
+    font-size: clamp(22px, 1.9vw, 32px);
+    line-height: 1.2;
+    text-wrap: pretty;
+    letter-spacing: -0.01em;
+}
+
+/* What I do: the names to pick from, in large type */
+.services h2 {
+    font-size: 22px;
+    line-height: 1.1;
+}
+.services ul {
+    margin: 10px 0 24px;
+}
+.services button {
+    font-weight: 500;
+    font-size: clamp(36px, min(4.7vw, 9svh), 88px);
+    line-height: 1.04;
+    letter-spacing: -0.038em;
+    text-align: left;
+    white-space: nowrap;
+    opacity: 0.56;
+    transition:
+        opacity 0.25s,
+        color 0.25s;
+}
+.services button:hover {
+    opacity: 0.8;
+}
+.services button[aria-pressed="true"] {
+    color: var(--suit);
+    opacity: 1;
+}
+.services p {
+    max-width: 23em;
+    font-size: clamp(20px, 1.7vw, 29px);
+    line-height: 1.24;
+}
+
+/* What people say: the same, with quotes in large type above the faces */
+.voices {
+    --tile: clamp(48px, 4.4vw, 66px);
+}
+.voices h2 {
+    font-weight: 400;
+    font-size: 22px;
+}
+.voices blockquote {
+    margin-top: 12px;
+    max-width: 13em;
+    font-weight: 500;
+    font-size: clamp(30px, 3.5vw, 62px);
+    line-height: 1.02;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+}
+/* Shows under the quote only while the keyboard is on it */
+.source:focus-visible {
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 6px 0 0;
+    clip: auto;
+    clip-path: none;
+    font-weight: 400;
+    font-size: 18px;
+    font-style: normal;
+    line-height: 1.2;
+    letter-spacing: 0;
+}
+.voices ul {
+    margin: 34px 0 6px 6px;
+    gap: 14px;
+}
+.voices button {
+    border-radius: 50%;
+}
+.voices button img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.voices button[aria-pressed="true"] {
+    translate: none;
+    box-shadow:
+        0 0 0 3px var(--wall),
+        0 0 0 6px var(--suit);
+}
+.voices button::after {
+    display: none;
+}
+
+/* A few facts, each on its own line */
+.facts {
+    margin-top: 26px;
+    max-width: 33em;
+    font-size: 21px;
+}
+.facts div {
+    display: grid;
+    grid-template-columns: 5.4em 1fr;
+    column-gap: 1em;
+    padding: 0.4em 0;
+    border-top: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.facts dd {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+.facts dt {
+    opacity: 0.75;
+}
+
+/* The menu: a small card that deals out more small cards */
+.dock {
+    --card-w: 60px;
+    --card-h: 84px;
+    --item-w: 74px;
+    --item-h: 84px;
+    --spring: linear(0, 0.06 3%, 0.22 8%, 0.6 20%, 0.88 30%, 1.02 42%, 1.045 52%, 1.02 66%, 1);
+    position: fixed;
+    z-index: 5;
+    right: 44px;
+    bottom: 40px;
+    color: var(--suit);
+    font-weight: 500;
+}
+.dock button {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
+    display: block;
+    width: var(--card-w);
+    height: var(--card-h);
+    border-radius: 9px;
+    perspective: 500px;
+}
+.cast {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 9px;
+    background: #100e1e;
+    opacity: var(--shade);
+    filter: blur(8px);
+    translate: calc(var(--shadow-x) * 0.26px) calc(var(--shadow-y) * 0.26px);
+}
+/* Closer to the wall, so a card's shadow doesn't fall on the one next to it */
+.dock li .cast {
+    filter: blur(5px);
+    translate: calc(var(--shadow-x) * 0.1px) calc(var(--shadow-y) * 0.18px);
+}
+.dockTurn {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition:
+        transform 0.45s cubic-bezier(0.5, 0, 0.2, 1),
+        translate 0.2s;
+}
+.dock button:hover .dockTurn {
+    translate: 0 -3px;
+}
+.dock[data-open] .dockTurn {
+    transform: rotateY(180deg);
+}
+.dockTurn > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 5px;
+    border-radius: 9px;
+    background: var(--tint);
+    backface-visibility: hidden;
+    font-size: 16px;
+    line-height: 1;
+}
+.dockTurn > span + span {
+    transform: rotateY(180deg);
+}
+.dockTurn .suit {
+    width: 28px;
+    height: 28px;
+}
+.dock :is(li, .dockTurn) svg:not(.suit) {
+    width: 22px;
+    height: 22px;
+    stroke-width: 1.9;
+}
+.dock ul {
+    position: absolute;
+    right: calc(100% + 14px);
+    bottom: 0;
+    height: var(--item-h);
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+}
+.dock[data-open] ul {
+    visibility: visible;
+    transition-delay: 0s;
+}
+.dock li {
+    --size: 1;
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    width: calc(var(--item-w) * var(--size));
+    height: calc(var(--item-h) * var(--size));
+    opacity: 0;
+    translate: calc(var(--from-end) * 84px + 60px) 0;
+    rotate: 8deg;
+    transition:
+        width 0.16s ease-out,
+        height 0.16s ease-out,
+        opacity 0.2s,
+        translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+        rotate 0.3s;
+}
+.dock[data-open] li {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+    transition:
+        width 0.16s ease-out,
+        height 0.16s ease-out,
+        opacity 0.2s,
+        translate 0.5s calc(var(--from-end) * 35ms) var(--spring),
+        rotate 0.5s calc(var(--from-end) * 35ms);
+}
+.dock li a {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 9px;
+    background: var(--tint);
+    font-size: 14.5px;
+    line-height: 1.05;
+    text-align: center;
+}
+/* Keeps the same line breaks while the card grows */
+.dock li a span {
+    max-width: var(--item-w);
+}
+.dock li a[aria-current]::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+@media (max-width: 760px) {
+    .page {
+        --card-x: 50vw;
+        --card-y: 29svh;
+        --tall: min(48vw, 29svh);
+        --wide: min(86vw, 62svh);
+        --shadow-scale: 0.6;
+        font-size: 16.5px;
+        line-height: 1.32;
+    }
+    .side,
+    .shadow,
+    .prince,
+    .face {
+        border-radius: 11px;
+    }
+    .words {
+        --top: 54svh;
+        left: 18px;
+        right: 18px;
+        top: var(--top);
+        max-height: calc(100svh - var(--top));
+        margin: -8px;
+        transform: none;
+    }
+    .title {
+        font-size: 44px;
+    }
+    .hero .title {
+        font-size: 18vw;
+    }
+    .end .title {
+        font-size: 12.4vw;
+    }
+    .end:has(.facts) .title {
+        font-size: 42px;
+    }
+    .end .links {
+        margin-top: 16px;
+        padding-right: 62px;
+    }
+    .page:not([data-leaving]):has(.facts) .side:last-child,
+    .page:not([data-leaving]):has(.facts):has(.side:last-child[data-on]) .shadow {
+        --tall: 21svh;
+        top: calc(20svh - var(--card-y));
+    }
+    .words:has(.facts) {
+        --top: 38svh;
+    }
+    .facts {
+        margin-top: 10px;
+        font-size: 16.5px;
+    }
+    .facts div {
+        padding: 0.28em 0;
+    }
+    .statement .title {
+        font-size: 32px;
+    }
+    .lead {
+        margin-top: 10px;
+        font-size: 21px;
+    }
+    .note,
+    .links {
+        margin-top: 8px;
+    }
+    .buttons {
+        margin-top: 18px;
+        gap: 9px;
+    }
+    .list,
+    .end {
+        right: 18px;
+    }
+    .list {
+        --top: 37svh;
+    }
+    .items {
+        margin-top: 10px;
+        gap: 7px;
+    }
+    .items b {
+        font-size: 18px;
+    }
+    .items span {
+        font-size: 14.6px;
+        line-height: 1.24;
+    }
+    /* Keeps the last lines clear of the menu card */
+    .items li:last-child {
+        padding-right: 62px;
+    }
+    .side:has(.pips),
+    .page:has(.side[data-on] .pips) .shadow {
+        --tall: 17svh;
+        top: calc(18svh - var(--card-y));
+    }
+    .side:has(.build),
+    .page:has(.side[data-on] .build) .shadow {
+        --tall: 24svh;
+        top: calc(23svh - var(--card-y));
+    }
+    .words:has(.builds) {
+        --top: 43svh;
+    }
+    .builds {
+        --tile: 52px;
+    }
+    .builds h2 {
+        font-size: 21px;
+    }
+    .builds ul {
+        gap: 11px;
+        margin: 14px 0 26px;
+    }
+    .builds h3 {
+        font-size: 46px;
+    }
+    .builds p {
+        margin-top: 8px;
+        font-size: 20px;
+    }
+    .side:has(.person, .drawing),
+    .page:has(.side[data-on] :is(.person, .drawing)) .shadow {
+        --tall: 27svh;
+        top: calc(23svh - var(--card-y));
+    }
+    .words:has(.voices, .services) {
+        --top: 47svh;
+    }
+    .services h2 {
+        font-size: 17px;
+    }
+    .services ul {
+        margin: 4px 0 10px;
+    }
+    .services button {
+        font-size: min(37px, 5.2svh);
+    }
+    .services p {
+        padding-right: 58px;
+        font-size: min(19px, 2.8svh);
+        line-height: 1.2;
+    }
+    .voices {
+        --tile: 44px;
+    }
+    .voices h2 {
+        font-size: 17px;
+    }
+    .voices blockquote {
+        margin-top: 6px;
+        font-size: min(29px, 4svh);
+    }
+    .voices ul {
+        margin: 22px 0 6px 6px;
+        gap: 11px;
+    }
+    .items:has(.job) {
+        --logo: 34px;
+        gap: 9px;
+    }
+    .items .job {
+        gap: 10px;
+    }
+    .items .job b {
+        font-size: 16px;
+    }
+    .items .job span {
+        font-size: 14px;
+        line-height: 1.22;
+    }
+    .items .role span {
+        font-size: 13px;
+    }
+    .dock {
+        --card-w: 46px;
+        --card-h: 64px;
+        --item-w: min(64px, calc((100vw - 64px) / 5));
+        --item-h: 78px;
+        right: 18px;
+        bottom: 18px;
+    }
+    .dockTurn > span {
+        font-size: 14px;
+    }
+    .dockTurn .suit {
+        width: 21px;
+        height: 21px;
+    }
+    .dock ul {
+        right: 0;
+        bottom: calc(100% + 12px);
+        gap: 7px;
+    }
+    .dock li a {
+        font-size: 12.5px;
+    }
+}
+
+/* Phones with the browser's own bars showing: less card, more room for words */
+@media (max-width: 760px) and (max-height: 810px) {
+    .page {
+        --card-y: 25svh;
+    }
+    .words {
+        --top: 48svh;
+    }
+    .work {
+        --top: 44svh;
+    }
+    .list {
+        --top: 35svh;
+    }
+    .list:has(.job) {
+        --top: 31svh;
+    }
+    .items:has(.job) {
+        gap: 6px;
+    }
+    .work .note:nth-last-child(2) {
+        padding-right: 62px;
+    }
+    .page:not([data-leaving]):has(.facts) .side:last-child,
+    .page:not([data-leaving]):has(.facts):has(.side:last-child[data-on]) .shadow {
+        --tall: 17svh;
+        top: calc(17svh - var(--card-y));
+    }
+    .words:has(.facts) {
+        --top: 32svh;
+    }
+}
+
+/* Small windows on a computer or tablet */
+@media (min-width: 761px) and (max-width: 1200px) and (max-height: 680px), (min-width: 761px) and (max-height: 580px) {
+    .page {
+        font-size: 17px;
+    }
+    .items {
+        margin-top: 14px;
+        gap: 10px;
+    }
+    .items b {
+        font-size: 19px;
+    }
+    .items span {
+        font-size: 16px;
+        line-height: 1.22;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 999px) {
+    .facts {
+        font-size: 16.5px;
+    }
+    .facts div {
+        grid-template-columns: 4.8em 1fr;
+        column-gap: 0.6em;
+    }
+}
+
+@media (max-width: 760px) and (max-height: 690px) {
+    .end:has(.facts) .title {
+        font-size: 36px;
+    }
+    .facts {
+        font-size: 15.5px;
+    }
+    .facts div {
+        padding: 0.2em 0;
+    }
+    .list:has(.job) .title {
+        font-size: 38px;
+    }
+    .items:has(.job) {
+        --logo: 30px;
+        margin-top: 6px;
+        gap: 5px;
+    }
+    .items .job b {
+        font-size: 15px;
+    }
+    .items .job span {
+        font-size: 13.3px;
+        line-height: 1.18;
+    }
+}
+
+@media (min-width: 761px) and (max-height: 680px) {
+    .facts {
+        margin-top: 14px;
+        font-size: 17px;
+    }
+    .facts div {
+        padding: 0.26em 0;
+    }
+    .facts + .buttons {
+        margin-top: 18px;
+    }
+}
+
+/* Big enough to type on: hovering the envelope, or going into a field, turns it over to the slip */
+@media (min-width: 1000px) and (min-height: 521px) {
+    .withSlip {
+        display: block;
+    }
+    /* Instructions, so smaller than the other screens' one-liners */
+    .withSlip .lead {
+        max-width: 27em;
+        font-size: clamp(18px, 1.5vw, 27px);
+        line-height: 1.32;
+        letter-spacing: 0;
+    }
+    .withoutSlip {
+        display: none;
+    }
+    .envelopeFront {
+        pointer-events: none;
+    }
+    /* Closing waits a moment, so brushing past the edge doesn't shut it */
+    .envelopeTurn {
+        transition: transform 0.6s 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .envelope:is(:hover, :focus-within, :has(input:not(:placeholder-shown))) .envelopeTurn {
+        transform: rotateY(180deg) rotate(0deg);
+        transition-delay: 0.05s;
+    }
+    .slip {
+        display: flex;
+        flex-direction: column;
+        padding: 4cqw 5.5cqw 4.5cqw;
+        transform: rotateY(180deg);
+        font-size: 3.7cqw;
+        line-height: 1.3;
+    }
+    .slip h3 {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 2cqw;
+        font-weight: 500;
+        font-size: 5.8cqw;
+        letter-spacing: -0.025em;
+    }
+    .slip h3 .suit {
+        color: var(--suit);
+    }
+    .slip label {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 5.4em 1fr;
+        align-items: center;
+        border-top: 1px solid #23262d2e;
+    }
+    .slip label span {
+        opacity: 0.7;
+    }
+    .slip :is(input, select) {
+        width: 100%;
+        height: 100%;
+        padding: 0 4px;
+        background: none;
+        border-radius: 3px;
+        font-weight: 500;
+        color: inherit;
+    }
+    /* Browsers already indent the text in these a little */
+    .slip select {
+        padding: 0;
+        cursor: pointer;
+    }
+    .slip input::placeholder {
+        color: #23262d99;
+        opacity: 1;
+    }
+    .slip p {
+        display: flex;
+        gap: 2cqw;
+        padding-top: 2cqw;
+        font-weight: 500;
+    }
+    .slip button {
+        padding: 0.5em 1.1em 0.55em;
+        border-radius: 7px;
+        box-shadow: inset 0 0 0 1.5px currentColor;
+    }
+    .slip .solid {
+        flex: 1;
+        background: var(--suit);
+        color: #fff;
+        box-shadow: none;
+    }
+    .page .slip :focus-visible {
+        outline-color: #23262d;
+    }
+    .page .slip :is(input, select):focus-visible {
+        outline-offset: -2px;
+    }
+}
+
+/* Phones held sideways */
+@media (min-width: 761px) and (max-height: 520px) {
+    .page {
+        font-size: 15px;
+        line-height: 1.3;
+        --shadow-scale: 0.6;
+    }
+    .words {
+        right: 88px;
+        left: 52vw;
+    }
+    .title {
+        font-size: 32px;
+    }
+    .statement .title {
+        font-size: 28px;
+    }
+    .lead {
+        margin-top: 10px;
+        font-size: 19px;
+    }
+    .note,
+    .links {
+        margin-top: 8px;
+    }
+    .buttons {
+        margin-top: 14px;
+    }
+    .end:has(.facts) .title {
+        font-size: 28px;
+    }
+    .facts {
+        margin-top: 8px;
+        font-size: 15px;
+    }
+    .facts div {
+        padding: 0.18em 0;
+    }
+    .builds {
+        --tile: 42px;
+    }
+    .builds h2 {
+        font-size: 19px;
+    }
+    .builds ul {
+        margin: 12px 0 22px;
+    }
+    .builds h3 {
+        font-size: 36px;
+    }
+    .builds p {
+        margin-top: 8px;
+        font-size: 18px;
+    }
+    .services h2 {
+        font-size: 16px;
+    }
+    .services ul {
+        margin: 4px 0 8px;
+    }
+    .services button {
+        font-size: 31px;
+    }
+    .services p {
+        font-size: 17px;
+    }
+    .voices h2 {
+        font-size: 16px;
+    }
+    .voices blockquote {
+        font-size: 27px;
+    }
+    .voices ul {
+        margin: 16px 0 6px 6px;
+    }
+    .items {
+        margin-top: 8px;
+        gap: 5px;
+    }
+    .items b {
+        font-size: 15.5px;
+    }
+    .items span {
+        font-size: 13.5px;
+        line-height: 1.2;
+    }
+    .list:has(.job) {
+        left: 41vw;
+    }
+    .items:has(.job) {
+        margin-top: 5px;
+        gap: 4px;
+    }
+    .dock {
+        --card-w: 46px;
+        --card-h: 64px;
+        right: 18px;
+        bottom: 18px;
+    }
+    .dockTurn > span {
+        font-size: 14px;
+    }
+    .dockTurn .suit {
+        width: 21px;
+        height: 21px;
+    }
+}
+
+/* Very small screens, or zoomed in a lot: room to scroll the last words above the menu card */
+@media (max-width: 340px), (max-height: 340px) {
+    .words {
+        padding-bottom: 90px;
+    }
+    .dock li a {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 340px) {
+    .builds {
+        --tile: 46px;
+    }
+    .builds h3 {
+        font-size: 38px;
+    }
+    .builds p {
+        font-size: 17px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :global(html):has(.page) {
+        scroll-behavior: auto;
+    }
+    .page *,
+    .page[data-leaving] .prince {
+        transition: none !important;
+        animation: none !important;
+    }
+}

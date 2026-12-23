@@ -1,0 +1,120 @@
+.words {
+    /* As large as fits: the freelance address is longer */
+    --size: min(13vw, 20.5svh);
+    --indent: 1.1em;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding: 5svh 9vw 13svh 7vw;
+    font-size: clamp(18px, min(1.5vw, 2.7svh), 25px);
+    line-height: 1.28;
+}
+.words[data-site="freelance"] {
+    --size: min(8vw, 20.5svh);
+}
+.words h1 {
+    font-size: 1.5em;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+.address {
+    margin-top: 4svh;
+}
+/* Until the browser has said which site and address this is, so nothing moves or changes */
+.words:not([data-known]),
+:global(body):has(.words:not([data-known])) nav {
+    visibility: hidden;
+}
+.address p {
+    width: fit-content;
+    max-width: 100%;
+}
+.address span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    /* Room for slashes and the tails of letters like g, which would be cut off */
+    padding: 0 0.06em 0.16em;
+    margin: 0 -0.06em -0.06em;
+    font-size: var(--size);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+.address small {
+    display: block;
+    padding-top: 0.45em;
+    border-top: 3px solid;
+    font-size: clamp(18px, min(1.6vw, 3svh), 26px);
+    line-height: 1.2;
+}
+.right small {
+    color: #24704a;
+}
+.address .wrong {
+    margin-top: 2.6svh;
+    margin-left: calc(var(--size) * 1.1);
+    max-width: calc(100% - var(--size) * 1.1);
+}
+.wrong span {
+    /* Longer paths get smaller letters */
+    font-size: min(var(--size), 135vw / var(--letters));
+    color: color-mix(in srgb, var(--ink) 56%, var(--wall));
+    unicode-bidi: isolate;
+}
+.wrong[data-small] span {
+    color: color-mix(in srgb, var(--ink) 74%, var(--wall));
+}
+.wrong small {
+    color: #a8322b;
+}
+.links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4em 1.5em;
+    margin-top: 6svh;
+    font-weight: 600;
+}
+.links a {
+    padding: 0.5em 0;
+    transition:
+        opacity 0.2s,
+        translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.links a + a:hover {
+    opacity: 0.65;
+}
+.links a:first-child {
+    padding: 0.5em 1.15em 0.55em;
+    border-radius: 11px;
+    background: var(--ink);
+    color: #fff;
+}
+.links a:first-child:hover {
+    translate: 0 -3px;
+}
+
+@media (max-width: 760px) {
+    .words {
+        --size: min(16.4vw, 20.5svh);
+        padding: 5svh 20px 15svh;
+    }
+    .words[data-site="freelance"] {
+        --size: min(10vw, 20.5svh);
+    }
+    .address .wrong {
+        margin-left: calc(var(--size) * 0.5);
+        max-width: calc(100% - var(--size) * 0.5);
+    }
+    .links {
+        gap: 0.4em 1.05em;
+        font-size: 17px;
+    }
+    .wrong span {
+        font-size: min(var(--size), 155vw / var(--letters));
+    }
+}

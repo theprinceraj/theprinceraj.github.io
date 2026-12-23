@@ -1,22 +1,11 @@
-import { SectionHeader } from "@/components/SectionHeader";
-import { Footer } from "@/sections/Footer";
-import { ContactSection } from "@/sections/Contact";
-import { BlogContainer } from "@/sections/blogs/BlogContainer";
+import { Blog } from "@/components/daylight/Blog";
 import { blogs } from "@/content/site-content";
-import { Metadata } from "next";
+import { pageMetadata } from "@/content/structured-data";
+
 export default function Page() {
     return (
-        <section>
-            <div className="px-10 pt-20 pb-10">
-                <SectionHeader
-                    heading1="BLOGS"
-                    heading2="Insights & Learnings"
-                    paragraph="Thoughts on web dev, design, and the tools I use to build better digital experiences."
-                />
-            </div>
-
-            <BlogContainer />
-
+        <>
+            <Blog posts={blogs} />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{
@@ -34,15 +23,12 @@ export default function Page() {
                     }),
                 }}
             />
-
-            <ContactSection id="contact" />
-            <Footer />
-        </section>
+        </>
     );
 }
 
-export const metadata: Metadata = {
-    title: "Blogs",
-    description: "Thoughts on web dev, design, and the tools I use to build better digital experiences.",
-    alternates: { canonical: "/blogs" },
-};
+export const metadata = pageMetadata(
+    "Blog",
+    "What I learned building backends: authentication, payments, security and data structures.",
+    "/blogs",
+);

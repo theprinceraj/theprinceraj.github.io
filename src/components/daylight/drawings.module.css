@@ -1,0 +1,264 @@
+/* Small line drawings that each act out a service.
+   Every part of a drawing shares one clock (--loop) and starts and ends the loop in the same place, so repeats
+   don't jump. Without its animation, each part rests in the finished picture. */
+.sheet {
+    --loop: 7s;
+    /* Lets the card finish turning first */
+    --wait: 0.45s;
+    --out: cubic-bezier(0.22, 0.8, 0.25, 1);
+    --in-out: cubic-bezier(0.6, 0, 0.3, 1);
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.sheet :is(g, rect, circle, path) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: var(--loop) var(--wait) infinite both linear;
+}
+.soft,
+.mid,
+.ink,
+.solid,
+.knob,
+.red,
+.redSoft {
+    stroke: none;
+}
+.soft {
+    fill: #23262d17;
+}
+.mid {
+    fill: #23262d3d;
+}
+.ink,
+.solid {
+    fill: currentColor;
+}
+.knob {
+    fill: #fff;
+}
+.red {
+    fill: var(--suit);
+}
+.redSoft {
+    fill: var(--suit);
+    opacity: 0.2;
+}
+.redLine {
+    stroke: var(--suit);
+}
+.onSolid {
+    stroke: #fff;
+}
+.wire {
+    opacity: 0.45;
+}
+
+/* Store */
+.sheet .press {
+    animation-name: press;
+}
+.sheet .ripple {
+    stroke: #fff;
+    opacity: 0;
+    animation-name: ripple;
+}
+.sheet .flyAcross {
+    animation-name: fly-across;
+}
+.sheet .flyUp {
+    animation-name: fly-up;
+}
+.sheet .flyShrink {
+    opacity: 0;
+    animation-name: fly-shrink;
+}
+.sheet .bump {
+    animation-name: bump;
+}
+.sheet .badge {
+    animation-name: badge;
+}
+@keyframes press {
+    0%, 9% { transform: scale(1); animation-timing-function: ease-in; }
+    12% { transform: scale(0.95); animation-timing-function: var(--out); }
+    19%, 100% { transform: scale(1); }
+}
+@keyframes ripple {
+    0%, 11% { transform: scale(0.3); opacity: 0; }
+    12% { transform: scale(0.35); opacity: 0.7; animation-timing-function: var(--out); }
+    24%, 100% { transform: scale(0.95); opacity: 0; }
+}
+/* Sideways and upwards ease differently, which bends the path into an arc */
+@keyframes fly-across {
+    0%, 14% { transform: translateX(0); animation-timing-function: cubic-bezier(0.55, 0, 0.6, 1); }
+    38%, 100% { transform: translateX(42px); }
+}
+@keyframes fly-up {
+    0%, 14% { transform: translateY(0); animation-timing-function: cubic-bezier(0.25, 0.3, 0.3, 1); }
+    38%, 100% { transform: translateY(-66px); }
+}
+@keyframes fly-shrink {
+    0%, 14% { transform: scale(1); opacity: 0; }
+    17% { transform: scale(1); opacity: 1; animation-timing-function: var(--in-out); }
+    35% { transform: scale(0.24); opacity: 1; }
+    38%, 100% { transform: scale(0.18); opacity: 0; }
+}
+@keyframes bump {
+    0%, 35% { transform: scale(1); animation-timing-function: ease-out; }
+    39% { transform: scale(1.16); animation-timing-function: ease-in-out; }
+    46%, 100% { transform: scale(1); }
+}
+@keyframes badge {
+    0%, 36% { transform: scale(0); animation-timing-function: ease-out; }
+    41% { transform: scale(1.25); animation-timing-function: ease-in-out; }
+    46%, 94% { transform: scale(1); animation-timing-function: ease-in; }
+    98%, 100% { transform: scale(0); }
+}
+
+/* Dashboard */
+.sheet .bar {
+    transform-origin: bottom;
+    animation-name: bar;
+}
+.sheet .draw {
+    stroke-dasharray: 1;
+    animation-name: draw;
+}
+.sheet .drawEnd {
+    animation-name: draw-end;
+}
+.sheet .switchOn {
+    animation-name: switch-on;
+}
+.sheet .switchKnob {
+    animation-name: switch-knob;
+}
+@keyframes bar {
+    0%, 3% { transform: scaleY(0.12); animation-timing-function: var(--out); }
+    22%, 90% { transform: scaleY(1); animation-timing-function: var(--in-out); }
+    97%, 100% { transform: scaleY(0.12); }
+}
+@keyframes draw {
+    0%, 18% { stroke-dashoffset: 1; opacity: 0; }
+    18.5% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: var(--in-out); }
+    42%, 93% { stroke-dashoffset: 0; opacity: 1; }
+    98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes draw-end {
+    0%, 40% { transform: scale(0); animation-timing-function: ease-out; }
+    44% { transform: scale(1.3); animation-timing-function: ease-in-out; }
+    49%, 93% { transform: scale(1); animation-timing-function: ease-in; }
+    97%, 100% { transform: scale(0); }
+}
+@keyframes switch-on {
+    0%, 54% { opacity: 0; }
+    60%, 93% { opacity: 1; }
+    98%, 100% { opacity: 0; }
+}
+@keyframes switch-knob {
+    0%, 53% { transform: translateX(-11px); animation-timing-function: var(--in-out); }
+    60%, 92% { transform: translateX(0); animation-timing-function: var(--in-out); }
+    98%, 100% { transform: translateX(-11px); }
+}
+
+/* Backend */
+.sheet .request,
+.sheet .toLeft,
+.sheet .toRight,
+.sheet .toStore {
+    opacity: 0;
+}
+.sheet .request {
+    animation-name: request;
+}
+.sheet .approve {
+    stroke-width: 3.4;
+    stroke-dasharray: 1;
+    animation-name: approve;
+}
+.sheet .toLeft {
+    --to: translateX(-22px);
+    animation-name: send;
+}
+.sheet .toRight {
+    --to: translateX(22px);
+    animation-name: send;
+}
+.sheet .toStore {
+    --to: translateY(33px);
+    animation-name: send;
+}
+.sheet .arrive {
+    animation-name: arrive;
+}
+.sheet .stored {
+    animation-name: stored;
+}
+@keyframes request {
+    0%, 3% { transform: translateY(0) scale(0); opacity: 1; animation-timing-function: ease-out; }
+    8% { transform: translateY(0) scale(1); opacity: 1; animation-timing-function: var(--in-out); }
+    19% { transform: translateY(32px) scale(1); opacity: 1; }
+    22%, 100% { transform: translateY(32px) scale(0); opacity: 0; }
+}
+@keyframes approve {
+    0%, 21% { stroke-dashoffset: 1; opacity: 0; }
+    21.5% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: var(--in-out); }
+    31%, 93% { stroke-dashoffset: 0; opacity: 1; }
+    98%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes send {
+    0%, 32% { transform: translate(0) scale(0); opacity: 1; animation-timing-function: ease-out; }
+    36% { transform: translate(0) scale(1); opacity: 1; animation-timing-function: var(--in-out); }
+    47% { transform: var(--to) scale(1); opacity: 1; }
+    50%, 100% { transform: var(--to) scale(0); opacity: 0; }
+}
+@keyframes arrive {
+    0%, 47% { transform: scale(0); animation-timing-function: ease-out; }
+    52% { transform: scale(1.25); animation-timing-function: ease-in-out; }
+    57%, 93% { transform: scale(1); animation-timing-function: ease-in; }
+    97%, 100% { transform: scale(0); }
+}
+@keyframes stored {
+    0%, 47% { opacity: 0; }
+    56%, 93% { opacity: 0.32; }
+    98%, 100% { opacity: 0; }
+}
+.sheet .stored {
+    opacity: 0.32;
+}
+
+/* Documents */
+.sheet .scan {
+    opacity: 0;
+    animation-name: scan;
+}
+.sheet .found {
+    animation-name: found;
+}
+.sheet .drop {
+    transform: translate(7px, var(--drop));
+    animation-name: drop;
+}
+@keyframes scan {
+    0%, 2% { transform: translateY(2px); opacity: 0; }
+    6% { transform: translateY(2px); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0.1, 0.6, 0.9); }
+    32% { transform: translateY(90px); opacity: 1; }
+    36%, 100% { transform: translateY(90px); opacity: 0; }
+}
+@keyframes found {
+    0%, 18% { opacity: 0; }
+    22%, 89% { opacity: 1; }
+    94%, 100% { opacity: 0; }
+}
+@keyframes drop {
+    0%, 36% { transform: translate(0); opacity: 0; }
+    36.5% { transform: translate(0); opacity: 1; animation-timing-function: var(--in-out); }
+    52%, 85% { transform: translate(7px, var(--drop)); opacity: 1; }
+    89%, 100% { transform: translate(7px, var(--drop)); opacity: 0; }
+}

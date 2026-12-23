@@ -163,7 +163,7 @@ export function buildLlmsFullTxt() {
         "## Testimonials",
         "",
         ...testimonials.flatMap((testimonial) => [
-            `### ${testimonial.name}, ${testimonial.position}`,
+            `### ${[testimonial.name, testimonial.position].filter(Boolean).join(", ")}`,
             testimonial.text,
             "",
         ]),

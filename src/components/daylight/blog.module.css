@@ -1,0 +1,142 @@
+.columns {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36vw 1fr;
+    align-items: start;
+    gap: 4vw;
+    /* On the right, at least enough to stay clear of the menu card */
+    padding: 11svh max(10vw, 124px) 8svh 7vw;
+}
+.topics {
+    position: sticky;
+    top: 11svh;
+}
+.topics h1 {
+    margin-bottom: 14px;
+    font-size: 22px;
+    line-height: 1.32;
+    opacity: 0.8;
+}
+.topics button {
+    display: block;
+    font-size: clamp(34px, min(4.3vw, 8svh), 82px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.036em;
+    text-align: left;
+    opacity: 0.7;
+    transition: opacity 0.25s;
+}
+.topics button:hover {
+    opacity: 0.85;
+}
+.topics button[aria-pressed="true"] {
+    opacity: 1;
+}
+.topics sup {
+    top: 0;
+    margin-left: 0.25em;
+    font-size: 0.36em;
+    letter-spacing: 0;
+    vertical-align: 1.1em;
+}
+.posts li {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition:
+        grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.3s,
+        visibility 0.3s;
+}
+.posts li[inert] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+}
+/* Clips a post while it folds away; the margin leaves room for its focus outline */
+.posts li > div {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0 -8px;
+    padding: 0 8px;
+}
+.posts a {
+    display: grid;
+    grid-template-columns: min(9vw, 15svh) 1fr;
+    align-items: center;
+    gap: 1.8vw;
+    margin: 1.4svh 0;
+}
+.paper {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 5 / 4;
+    border-radius: 8px;
+    background: var(--tint);
+    color: var(--suit);
+    font-size: 30px;
+    transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.posts a:hover .paper {
+    translate: 0 -3px;
+}
+.posts h2 {
+    margin-bottom: 3px;
+    font-size: clamp(23px, min(1.95vw, 3.6svh), 35px);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+.posts p {
+    font-size: 17.5px;
+    line-height: 1.2;
+}
+.posts h2 svg {
+    width: 0.72em;
+    height: 0.72em;
+    vertical-align: 0;
+}
+
+@media (max-width: 760px) {
+    .columns {
+        display: block;
+        padding: 6svh 18px 110px;
+    }
+    .topics {
+        position: static;
+        margin-bottom: 16px;
+    }
+    .topics h1 {
+        margin-bottom: 4px;
+        font-size: 17px;
+    }
+    .topics button {
+        font-size: 35px;
+        line-height: 1.16;
+    }
+    .posts li {
+        border-top: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+    }
+    .posts li[inert] {
+        border-width: 0;
+    }
+    .posts a {
+        grid-template-columns: 92px 1fr;
+        gap: 14px;
+        margin: 13px 0;
+    }
+    .posts h2 {
+        font-size: 21px;
+    }
+    .posts p {
+        font-size: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .posts li,
+    .posts .paper,
+    .topics button {
+        transition: none;
+    }
+}

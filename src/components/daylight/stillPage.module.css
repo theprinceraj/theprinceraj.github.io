@@ -1,0 +1,36 @@
+.still {
+    min-height: 100svh;
+}
+/* Shows when the page is pulled past its end */
+:global(body):has(.still) {
+    background: #d6dbde;
+}
+:global(body):has(.still[data-time="afternoon"]) {
+    background: #e2dac8;
+}
+/* The light never moves here, so unlike the homepage it can be one slanted layer */
+.window {
+    position: absolute;
+    left: -8vw;
+    top: 1vh;
+    width: 64vw;
+    height: 103vh;
+    background: var(--sun);
+    mask: var(--window) center / 100% 100% no-repeat;
+    opacity: var(--glow);
+    transform-origin: 0 0;
+    transform: translateX(10vw) skew(-13deg, 5.5deg);
+}
+.still[data-time="afternoon"] .window {
+    transform: translate(30vw, -2vh) skew(11deg, -4.6deg);
+}
+@media (max-width: 760px) {
+    .window {
+        left: -26vw;
+        width: 132vw;
+        height: 71vh;
+    }
+    .still[data-time="afternoon"] .window {
+        transform: translate(26vw, 4vh) skew(11deg, -4.6deg);
+    }
+}
